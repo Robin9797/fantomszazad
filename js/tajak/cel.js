@@ -335,34 +335,89 @@
       });
     return rc;
   }
-  // sziklapad: függőleges tömbök, füves tetővel
+  // sziklás domb: kerek, benőtt tető, alatta köríves kőfal (a tető y-90-ig, a fal talpa y+14-ig ér)
   function cliff(c, x, y, w, P0) {
-    const h = 62,
-      cap = P0.g,
-      col = P0.kind === 'wave' && P0.rocky ? P0.rocky[1] : '#9a97a2';
-    F(patch(x + 14, y + 6, w + 22, 26, 'wave', 5), cap.deep, 0.7);
-    for (let px = x - w, i = 0; px < x + w - 6; i++) {
-      const bw = Math.min(x + w - px, 34 + H2(i, x | 0) * 34),
-        yb = y + 4 + H2(i, 5) * 9 - Math.abs(px + bw / 2 - x) * 0.08,
-        d = Q([px, yb - 5], [px + 2, yb - h], [px + bw - 1, yb - h], [px + bw, yb - 4], [px + bw * 0.66, yb + 5], [px + bw * 0.25, yb + 4]),
-        m = mix(col, i % 2 ? '#b8b0a8' : '#7d7a8c', 0.35);
-      O(d, m, { w: 3.2, flat: 1 });
-      F(Q([px + bw * 0.6, yb - h], [px + bw - 1, yb - h], [px + bw, yb - 4], [px + bw * 0.66, yb + 5], [px + bw * 0.5, yb - h * 0.4]), dk(m, 0.3));
-      F(Q([px + 2, yb - h], [px + bw * 0.4, yb - h], [px + bw * 0.24, yb - h * 0.3], [px + 1, yb - h * 0.4]), lt(m, 0.4));
-      if (i % 2) L(`M${px + bw * 0.45} ${yb - h * 0.3}l5 9l-4 8`, 2, dk(m, 0.55));
-      px += bw;
+    const cap = P0.g,
+      spike = P0.kind === 'spike',
+      col = P0.kind === 'wave' && P0.rocky ? P0.rocky[1] : P0.kind === 'wave' ? '#8f9cc0' : '#9a97a2',
+      sd = x | 0,
+      cy = y - 68,
+      b = 21,
+      // a tető pereme és a fal talpa a t szögnél (0 = jobb szél, PI = bal szél)
+      rim = t => [x + Math.cos(t) * w, cy + Math.sin(t) * b],
+      foot = t => [x + Math.cos(t) * (w + 9), cy + 34 + Math.sin(t) * (b + 24)],
+      n = Math.max(6, Math.round(w / 19)),
+      ts = [];
+    for (let i = 0; i <= n; i++) ts.push(Math.PI * (1 - (i + (i && i < n ? (H2(i, sd) - 0.5) * 0.45 : 0)) / n));
+    // vetett árnyék jobbra lefelé
+    F(E(x + 16, y - 24, w + 24, 46), cap.ink, 0.24);
+    // a fal kőtömbjei balról jobbra; balról éri a fény
+    for (let i = 0; i < n; i++) {
+      const t0 = ts[i],
+        t1 = ts[i + 1],
+        a0 = rim(t0),
+        a1 = rim(t1),
+        f0 = foot(t0),
+        f1 = foot(t1),
+        fm = foot((t0 + t1) / 2),
+        q = H2(i, sd + 7) * 6 - 1,
+        k = i / (n - 1),
+        m = mix(mix(col, i % 2 ? '#b8b0a8' : '#7d7a8c', 0.22), k < 0.5 ? '#ffffff' : '#2a2438', k < 0.5 ? (0.5 - k) * 0.3 : (k - 0.5) * 0.5),
+        at2 = (p, r, u) => [p[0] + (r[0] - p[0]) * u, p[1] + (r[1] - p[1]) * u];
+      O(Q(a0, a1, f1, [fm[0] + 3, fm[1] + q], f0), m, { w: 3, flat: 1 });
+      const s0 = at2(a0, a1, 0.68),
+        s1 = at2(f0, f1, 0.74);
+      F(Q(s0, a1, f1, s1), dk(m, 0.24));
+      F(Q(a0, at2(a0, a1, 0.3), at2(at2(a0, a1, 0.24), at2(f0, f1, 0.24), 0.72), at2(a0, f0, 0.8)), lt(m, 0.32));
+      if (H2(i, sd + 9) > 0.55 && f0[1] - a0[1] > 24) {
+        const h = H2(i, sd + 11),
+          e = at2(at2(a0, a1, 0.4 + h * 0.2), at2(f0, f1, 0.4 + h * 0.2), 0.5 + h * 0.2);
+        L(`M${e[0].toFixed(1)} ${e[1].toFixed(1)}l${h > 0.5 ? 5 : -4} ${(5 + h * 5).toFixed(1)}l${h > 0.5 ? -3 : 5} ${(9 - h * 4).toFixed(1)}`, 2, dk(m, 0.55));
+      }
     }
-    let d = `M${x - w - 10} ${y - 62}`,
-      e = '';
-    const n = Math.round(w / 11);
-    for (let i = 0; i <= n; i++) {
-      const X0 = x - w - 10 + ((2 * w + 20) * i) / n,
-        l = 8 + 15 * H2(i, x | 0);
-      d += `L${X0.toFixed(1)} ${(y - 58).toFixed(1)}L${(X0 + w / n).toFixed(1)} ${(y - 58 + l).toFixed(1)}`;
+    // a tető: zárt, körbehúzott folt, elöl a falra lógó szegéllyel
+    const N = Math.round(w / (spike ? 6 : 13));
+    let d = '';
+    for (let i = 0; i <= 26; i++) {
+      const t = Math.PI * (1 + i / 26),
+        r = 1 + (i && i < 26 ? (H2(i >> 2, sd + 2) - 0.5) * 0.07 : 0);
+      d += `${i ? 'L' : 'M'}${(x + Math.cos(t) * (w + 6) * r).toFixed(1)} ${(cy + Math.sin(t) * (b + 1) * r).toFixed(1)}`;
     }
-    e = `L${x + w + 12} ${y - 64}Q${x + w * 0.7} ${y - 84} ${x} ${y - 82}Q${x - w * 0.7} ${y - 86} ${x - w - 10} ${y - 62}Z`;
-    O(d + e, cap.dark, { w: 3.2, flat: 1, oc: cap.ink });
-    F(`M${x - w} ${y - 65}Q${x - w * 0.6} ${y - 81} ${x} ${y - 78}Q${x + w * 0.6} ${y - 80} ${x + w} ${y - 66}Q${x} ${y - 60} ${x - w} ${y - 65}Z`, cap.lit);
+    for (let i = 1; i <= N; i++) {
+      const p = u => {
+          const t = (Math.PI * u) / N;
+          return [x + Math.cos(t) * (w + 6), cy + Math.sin(t) * (b + 4)];
+        },
+        o = p(i - 0.5),
+        e = p(i),
+        l = (spike ? 7 : 5) + H2(i, sd + 4) * (spike ? 13 : 9);
+      d += spike
+        ? `L${(o[0] - 2).toFixed(1)} ${(o[1] + l).toFixed(1)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}`
+        : `Q${o[0].toFixed(1)} ${(o[1] + l * 1.7).toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`;
+    }
+    O(d + 'Z', cap.dark, { w: 3.4, flat: 1, oc: cap.ink });
+    const top = E(x - 1, cy - 2, w - 3, b - 4);
+    F(top, cap.lit);
+    DR.g.save();
+    DR.g.clip(DR.P(top));
+    F(patch(x - w * 0.25, cy - 3, w * 0.5, 7, P0.kind, 5), mix(cap.lit, cap.sun, 0.7));
+    DR.g.restore();
+    // növény és kő a tetőn, hogy magaslatnak látsszon
+    if (spike) {
+      clump(x + w * 0.5, cy + 3, 19, cap);
+      clump(x + w * 0.5 - 23, cy + 8, 12, cap);
+      for (const [u, v, h] of [
+        [-0.66, 5, 14],
+        [-0.1, 11, 12],
+        [0.12, -5, 11]
+      ])
+        sprig(x + w * u, cy + v, h, 4, cap.deep);
+    } else rock(x + w * 0.45, cy + 8, 17, lt(col, 0.1), 3);
+    rock(x - w * 0.36, cy + 6, 13, lt(col, 0.12), 6);
+    // lehullott kövek a fal tövében
+    rock(x - w * 0.82, y - 6, 11, col, 2);
+    rock(x + w * 0.74, y + 4, 14, col, 4);
+    rock(x + w * 0.74 + 19, y + 3, 8, col, 5, 2);
   }
   // szabad-e a hely díszletnek (a = út fél szélessége + ráhagyás)
   const room = (L0, cen, hw, rc) => (x, y, r) =>

@@ -1172,12 +1172,14 @@ const lootRow = r => {
     n = h.split('class="rc ').length - 1;
   return `<div class="pills">${resRow(r)}</div><div class="rcs" style="--n:${n}" data-scroll>${h}</div>`;
 };
-const stars = n =>
+const stars = (n, mode) =>
   '<div class="stars" aria-label="' +
   n +
-  ' csillag">' +
+  ' csillag, ' +
+  D.MODES[mode].name +
+  '">' +
   [1, 2, 3]
-    .map(i => `<span class="${i <= n ? 'y' : ''}" style="animation-delay:${i * 0.18}s">${ic('star', i === 2 ? 58 : 46)}</span>`)
+    .map(i => `<span class="${i <= n ? 'y y-' + mode : ''}" style="animation-delay:${i * 0.18}s">${ic('star', i === 2 ? 58 : 46)}</span>`)
     .join('') +
   '</div>';
 // ünneplés az eredményablak körül: konfetti és forgó fénysugarak (n: ennyi csillag csendül fel sorban)
@@ -1231,6 +1233,7 @@ function finish() {
   } else if (B.over > 0) {
     const L3 = s.stars[L.id] || 0,
       f = !s.stars[L.id],
+      f3 = B.stars === 3 && ((s.ms[L.id] || {})[s.mode] || 0) < 3, // ezen a fokozaton most először lett meg a 3 csillag
       r = D.grant(s, L, B.stars, f, s.mode);
     s.stars[L.id] = Math.max(s.stars[L.id] || 0, B.stars);
     {
@@ -1247,7 +1250,7 @@ function finish() {
     snd('win');
     const fin = f && L.id === 5;
     modal(
-      `<h2>${fin ? 'Vége a hadjáratnak!' : 'Győzelem!'}</h2>${fin ? '<p>Buldó azóta a bázison főzi a kávét. Irány a Nehéz fokozat vagy a Végtelen mód!</p>' : ''}<div class="wt">${stars(B.stars)}<div class="pills">${resRow(r)}${s.build ? `<span class="pill">${ic('hammer', 22)}−${D.BWIN} perc</span>` : ''}</div></div><div class="rcs" data-scroll>${cardRow(r)}</div>${med()}${B.stars === 3 ? (L3 < 3 ? '<p>Megnyílt a Végtelen mód és az Automata!</p>' : '') : '<p>A 3 csillaghoz legfeljebb 2 életet veszíthetsz.</p>'}<div class="row"><button class="big" id="m1">Tovább</button><button id="m2">Újra</button></div>`,
+      `<h2>${fin ? 'Vége a hadjáratnak!' : 'Győzelem!'}</h2>${fin ? '<p>Buldó azóta a bázison főzi a kávét. Irány a Nehéz fokozat vagy a Végtelen mód!</p>' : ''}<div class="wt">${stars(B.stars, s.mode)}<div class="pills">${resRow(r)}${s.build ? `<span class="pill">${ic('hammer', 22)}−${D.BWIN} perc</span>` : ''}</div></div><div class="rcs" data-scroll>${cardRow(r)}</div>${med()}${B.stars === 3 ? (f3 ? `<p>${{ easy: 'Bronz', norm: 'Ezüst', hard: 'Arany' }[s.mode]} csillagok: ráadás kártyák a pakli két leggyengébb tornyának!${L3 < 3 ? ' Megnyílt a Végtelen mód és az Automata!' : ''}</p>` : '') : '<p>A 3 csillaghoz legfeljebb 2 életet veszíthetsz.</p>'}<div class="row"><button class="big" id="m1">Tovább</button><button id="m2">Újra</button></div>`,
       'wide'
     );
     party(B.stars);

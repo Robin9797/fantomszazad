@@ -59,8 +59,7 @@ const VIP = (() => {
     // hadifestés
     F('M-8 -50.500L5 -48.500L4.500 -45.700L-7 -47.500Z', '#5f9a34');
     F('M-5.500 -46L4 -44.500L3 -42.300L-3.500 -43.500Z', '#5f9a34');
-    // orr
-    O('M10 -55Q17 -54 17 -49.500Q14 -47 9 -49Z', s, { w: 0, x: 2, y: 2, h: 0 });
+    // orra és sebhelye szándékosan nincs: a szemkötő alól kilógva zavaró barna csíknak látszottak
     // bal szem: éles tekintet, vastag felső szemhéj
     if (dead) L('M0 -58l6 5M6 -58l-6 5', 2.4, OUT);
     else if (blink) L('M-2.500 -55h11', 2.4, OUT);
@@ -80,8 +79,6 @@ const VIP = (() => {
       O('M9 -61Q15.500 -63.500 22.500 -61.500L22 -54Q16 -48.500 10 -54Z', '#2b2536', { w: 2.4, flat: 1 });
       L('M12 -59.500Q16 -61 19.500 -60', 1.8, '#6d6484');
     }
-    // sebhely a szemkötő alatt
-    L('M18.500 -51L17 -46', 1.8, '#a85a4a');
     // szemöldök
     L(mad ? 'M-4.500 -65.500L8.500 -60.500' : 'M-4.500 -64.500L8 -61.500', 3.6, OUT);
     // száj: harcias félmosoly

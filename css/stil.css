@@ -488,3 +488,22 @@ button.arm.poor {
   line-height: 1.28;
   text-align: left;
 }
+
+/* ---- csillagok színe a fokozat szerint: Könnyű bronz, Normál ezüst, Nehéz arany ---- */
+:is(#nodes, #panel, #modal) .y-easy {
+  color: #d9803f;
+}
+:is(#nodes, #panel, #modal) .y-norm {
+  color: #b4c8de;
+}
+:is(#nodes, #panel, #modal) .y-hard {
+  color: #ffc21f;
+}
+.mini .y-hard,
+.stars .y-hard {
+  filter: drop-shadow(0 0 5px rgba(255, 200, 40, 0.85));
+}
+/* a kiválasztott (sárga) fokozatgombon az üres csillag sötét, hogy ne tűnjön aranynak */
+.level .on .st3 {
+  color: #8a5a1c;
+}

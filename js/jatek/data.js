@@ -159,7 +159,7 @@
       role: 'Az útra áll, és egyszerre több ellenséget is feltart',
       cost: [140, 150, 205, 285],
       hp: [235, 365, 555, 845],
-      dmg: [8, 13, 20, 31],
+      dmg: [12, 19, 28, 42],
       rate: [1.7, 1.6, 1.5, 1.4],
       splash: [1, 1.1, 1.2, 1.4],
       blk: [2, 2, 3, 3],
@@ -175,7 +175,7 @@
       card: 'Tesla-kártya',
       role: 'Villáma ellenségről ellenségre ugrik, a járműveket megbénítja',
       cost: [135, 155, 210, 290],
-      dmg: [27, 44, 67, 98],
+      dmg: [34, 53, 78, 110],
       rate: [1.5, 1.4, 1.3, 1.15],
       range: [4.3, 4.6, 4.9, 5.3],
       chain: [3, 4, 5, 6],
@@ -201,9 +201,9 @@
       rar: 'l',
       card: 'Műhold-kártya',
       role: 'Az űrből érkező sugár végigpásztázza az utat',
-      cost: [240, 270, 350, 480],
-      dmg: [95, 150, 225, 330],
-      rate: [9.5, 9, 8.4, 7.6],
+      cost: [195, 235, 320, 450],
+      dmg: [165, 240, 335, 460],
+      rate: [6.8, 6.5, 6.2, 5.8],
       range: [9, 10, 11, 12.5],
       beam: [2.4, 2.6, 2.8, 3.2],
       splash: [0.85, 0.9, 0.95, 1.05],
@@ -608,7 +608,7 @@
     },
     spider: {
       name: 'Acélpók',
-      hp: 1850,
+      hp: 1575,
       spd: 0.34,
       armor: 0.5,
       bounty: 320,
@@ -949,7 +949,7 @@
       ],
       cliffs: [
         [-2.6, -8.2, 2.1],
-        [-16.6, -1.2, 1.5],
+        [-16.4, -0.4, 1.4],
         [6.4, 9.1, 2.2],
         [17.4, 8.6, 1.4],
         [2.7, 0.6, 1.1]
@@ -988,8 +988,8 @@
       theme: 'sand',
       tpad: [1, 2],
       lastText: 'Vipera a levegőből támad!',
-      need: 3,
-      up: { easy: 1.72, norm: 1.85, hard: 2.15 },
+      need: 2,
+      up: { easy: 1.2, norm: 1.38, hard: 1.65 },
       weather: [['sand', 0.4]],
       animal: 'camel',
       bugs: 0,
@@ -1055,8 +1055,8 @@
         ['rocket', 4, 7, 1],
         ['gun', 4, 6, 1],
         ['bar', 2, 4, 1],
-        ['cryo', 1, 3, 0.55],
-        ['dock', 1, 3, 0.5],
+        ['cryo', 2, 4, 0.6],
+        ['dock', 2, 4, 0.55],
         ['rail', 1, 2, 0.16],
         ['rear', 1, 3, 0.5],
         ['tank', 1, 2, 0.2],
@@ -1203,8 +1203,8 @@
       name: 'Romváros',
       theme: 'ruin',
       tpad: [1, 2],
-      need: 3.5,
-      up: { easy: 1.75, norm: 1.76, hard: 2.1 },
+      need: 3,
+      up: { easy: 1.12, norm: 1.25, hard: 1.5 },
       lastText: 'Csörömpöl valami nagy…',
       animal: 'cat',
       bugs: 0,
@@ -1270,18 +1270,18 @@
         [-12.02, 8.07],
         [2.99, 8.33]
       ],
-      loot: { steel: 95, money: 300 },
+      loot: { steel: 95, money: 340 },
       drops: [
         ['rocket', 5, 8, 1],
         ['bar', 5, 8, 1],
         ['gun', 3, 5, 1],
-        ['radar', 2, 4, 0.6],
-        ['cryo', 1, 3, 0.5],
-        ['rail', 1, 2, 0.22],
-        ['mine', 1, 3, 0.45],
-        ['rear', 1, 3, 0.45],
-        ['tank', 1, 3, 0.3],
-        ['tesla', 1, 3, 0.22],
+        ['radar', 3, 5, 0.65],
+        ['cryo', 2, 5, 0.6],
+        ['rail', 1, 3, 0.25],
+        ['mine', 2, 4, 0.5],
+        ['rear', 2, 4, 0.5],
+        ['tank', 2, 3, 0.35],
+        ['tesla', 2, 3, 0.25],
         ['sat', 1, 1, 0.05]
       ],
       first: ['tank', 'rear'],
@@ -1423,7 +1423,7 @@
       theme: 'air',
       tpad: [4, 8],
       need: 4,
-      up: { easy: 2.4, norm: 2.25, hard: 2.7 },
+      up: { easy: 2, norm: 2.2, hard: 2.5 },
       lastText: 'Berta begurul!',
       animal: 'bunny',
       hp: 1.12,
@@ -1508,18 +1508,18 @@
         [3.78, 8.8],
         [14.08, 4.0]
       ],
-      loot: { steel: 125, money: 390 },
+      loot: { steel: 125, money: 480 },
       drops: [
         ['gun', 6, 10, 1],
         ['rocket', 5, 8, 1],
         ['bar', 3, 6, 1],
-        ['dock', 2, 4, 0.6],
-        ['radar', 2, 4, 0.5],
-        ['rear', 2, 4, 0.5],
-        ['tank', 1, 3, 0.32],
-        ['rail', 1, 3, 0.3],
-        ['tesla', 1, 2, 0.25],
-        ['sat', 1, 1, 0.07]
+        ['dock', 4, 7, 0.65],
+        ['radar', 4, 7, 0.6],
+        ['rear', 4, 7, 0.6],
+        ['tank', 2, 4, 0.4],
+        ['rail', 2, 4, 0.35],
+        ['tesla', 2, 4, 0.3],
+        ['sat', 1, 1, 0.08]
       ],
       first: ['dock', 'rail'],
       gift: 'h_pilot',
@@ -1653,7 +1653,7 @@
       theme: 'snow',
       tpad: [2, 3],
       need: 5,
-      up: { easy: 2.9, norm: 2.7, hard: 3.4 },
+      up: { easy: 2.35, norm: 2.5, hard: 3.3 },
       lastText: 'Az erőd… elindult?!',
       animal: 'penguin',
       bugs: 0,
@@ -1736,17 +1736,17 @@
         [14.9, 7.4],
         [14.2, 11.5]
       ],
-      loot: { steel: 150, money: 480 },
+      loot: { steel: 150, money: 640 },
       drops: [
         ['bar', 6, 10, 1],
         ['rocket', 6, 10, 1],
         ['gun', 6, 10, 1],
-        ['flame', 2, 4, 0.6],
-        ['cryo', 2, 4, 0.6],
-        ['mine', 2, 4, 0.6],
-        ['tank', 2, 3, 0.4],
-        ['rail', 2, 3, 0.36],
-        ['tesla', 2, 3, 0.36],
+        ['flame', 5, 9, 0.7],
+        ['cryo', 5, 9, 0.7],
+        ['mine', 5, 9, 0.7],
+        ['tank', 3, 5, 0.45],
+        ['rail', 3, 5, 0.4],
+        ['tesla', 3, 5, 0.4],
         ['sat', 1, 2, 0.12]
       ],
       first: ['rail', 'sat'],
@@ -2834,6 +2834,30 @@
     L.item
       .filter(q => !ITEMS[q[0]].hero || s.heroes[ITEMS[q[0]].hero])
       .map(q => ({ id: q[0], rar: ITEMS[q[0]].rar, ch: Math.min(1, q[1] * (MODES[mode] || MODES.norm).item), own: !!s.items[q[0]] }));
+  // Egy fokozat első 3 csillaga: egyszeri kártyacsomag a pakli két leggyengébb tornyának (a ritkábbakból kevesebb jár)
+  const STAR3 = { easy: 0.5, norm: 1, hard: 2 },
+    STAR3R = { c: 1, r: 1, e: 0.5, l: 0.25 };
+  const starGift = (L, mode, rar) => Math.max(1, Math.round((4 + 2 * L.id) * (STAR3[mode] || 1) * STAR3R[rar || 'c']));
+  function starCards(s, L, mode, out) {
+    const weak = s.deck
+      .filter(k => s.towers[k] && s.towers[k].l < MAXT)
+      .sort((a, b) => s.towers[a].l - s.towers[b].l || s.towers[a].c - s.towers[b].c)
+      .slice(0, 2);
+    for (const k of weak) {
+      const n = starGift(L, mode, TOWERS[k].rar),
+        o = out.find(o => o.k === 'card' && o.t === k);
+      if (o) {
+        s.towers[k].c += n;
+        o.n += n;
+      } else addCard(s, k, n, out);
+    }
+  }
+  // A pálya i. csillagának színe: a legnehezebb fokozat, amin ez a csillag megvan ('' = még nincs meg)
+  function starMode(s, L, i) {
+    const m = s.ms[L.id] || {};
+    for (const k of ['hard', 'norm', 'easy']) if ((m[k] || 0) >= i) return k;
+    return (s.stars[L.id] || 0) >= i ? 'norm' : '';
+  }
   function grant(s, L, stars, first, mode, R) {
     R = R || Math.random;
     const M = MODES[mode] || MODES.norm,
@@ -2849,6 +2873,7 @@
     for (const d of dropTable(L, mode)) if (R() < d.ch) addCard(s, d.t, d.a + Math.floor(R() * (d.b - d.a + 1)), out);
     if (first) addItem(s, L.gift, out);
     else for (const d of itemTable(s, L, mode)) if (R() < d.ch) addItem(s, d.id, out);
+    if (stars === 3 && ((s.ms[L.id] || {})[mode] || 0) < 3) starCards(s, L, mode, out);
     itemCards(s, ICPICK[mode] || 2, out, R);
     if (first)
       for (const h in HEROES)
@@ -2954,6 +2979,8 @@
     itemTable,
     grant,
     endlessLoot,
-    consolation
+    consolation,
+    starGift,
+    starMode
   };
 })(typeof window === 'undefined' ? module.exports : window);

@@ -1,5 +1,18 @@
 # Változások
 
+## 2026. december 31. – harmadik változat
+
+**Új**
+- Az 1. pálya Normálon induló kártyákkal is teljesíthető, utána minden pálya nehezebb, és magasabb szintű lapokat kér.
+- A csillagok színe a fokozatot mutatja: Könnyű bronz, Normál ezüst, Nehéz arany.
+- Egy fokozat első 3 csillagáért ráadás kártyák járnak a pakli két leggyengébb tornyának.
+- A későbbi pályákon több ritka és epikus kártya, valamint több zsold esik.
+- A Műholdlézer már 1-es szinten is erősebb a sima tornyoknál; a Tesla-torony és a tank is erősödött.
+
+**Javítva**
+- A sziklafalak igazi, füves tetejű sziklás dombok lettek.
+- Vipera őrnagy szemfedője alól eltűnt egy zavaró barna csík.
+
 ## 2026. december 31. – második változat
 
 **Új**

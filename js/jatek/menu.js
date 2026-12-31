@@ -324,6 +324,14 @@ function menu(sel0) {
   if (sel0 && D.LEVELS.some(L => L.id === sel0 + 1) && s.stars[sel0] && !s.stars[sel0 + 1])
     toast('<b>Új pálya nyílt meg!</b>' + D.LEVELS.find(L => L.id === sel0 + 1).name);
 }
+// a pálya három csillaga: mindegyik színe a legnehezebb fokozat, amin megvan (bronz, ezüst, arany)
+const starRow = (L, z) =>
+  [1, 2, 3]
+    .map(i => {
+      const k = D.starMode(s, L, i);
+      return `<u class="${k ? 'y y-' + k : ''}">${ic('star', z)}</u>`;
+    })
+    .join('');
 const open1 = L => L.id === 1 || s.stars[L.id - 1];
 function home() {
   {
@@ -348,7 +356,7 @@ function home() {
     const L = D.LEVELS.find(L => L.id === i + 1),
       st = s.stars[i + 1] || 0,
       op = L && open1(L);
-    return `<button class="node ${op ? (st ? 'done' : 'now') : 'lock'}" data-n="${i}"><span>${op ? `<b>${i + 1}</b>` : ic('lock', 22)}</span><em>${w[0]}${L ? '' : '<small>hamarosan</small>'}${L && st ? `<i>${[1, 2, 3].map(q => `<u class="${q <= st ? 'y' : ''}">${ic('star', 15)}</u>`).join('')}</i>` : ''}</em></button>`;
+    return `<button class="node ${op ? (st ? 'done' : 'now') : 'lock'}" data-n="${i}"><span>${op ? `<b>${i + 1}</b>` : ic('lock', 22)}</span><em>${w[0]}${L ? '' : '<small>hamarosan</small>'}${L && st ? `<i>${starRow(L, 15)}</i>` : ''}</em></button>`;
   }).join('');
   placeNodes();
   wire($('#nodes'), {
@@ -476,12 +484,12 @@ function levelPanel(L) {
   panel(
     'level',
     `${L.id}. ${L.name}`,
-    `<div class="lp"><canvas id="prev" width="640" height="350"></canvas><div class="mini">${[1, 2, 3].map(i => `<u class="${i <= best ? 'y' : ''}">${ic('star', 26)}</u>`).join('')}</div><div class="lpb"><div class="need ${ok ? 'ok' : ''}">${ic('card', 18)} Ajánlott kártyaszint: <b>${(nd + '').replace('.', ',')}</b> · a paklid: <b>${n1(dl)}</b></div><p class="about">${L.text}</p></div>${s.best[L.id] ? `<div class="rec">Végtelen rekord: ${s.best[L.id]}. hullám</div>` : ''}</div><div class="lb"><div class="seg">${Object.keys(
+    `<div class="lp"><canvas id="prev" width="640" height="350"></canvas><div class="mini">${starRow(L, 26)}</div><div class="lpb"><div class="need ${ok ? 'ok' : ''}">${ic('card', 18)} Ajánlott kártyaszint: <b>${(nd + '').replace('.', ',')}</b> · a paklid: <b>${n1(dl)}</b></div><p class="about">${L.text}</p></div>${s.best[L.id] ? `<div class="rec">Végtelen rekord: ${s.best[L.id]}. hullám</div>` : ''}</div><div class="lb"><div class="seg">${Object.keys(
       D.MODES
     )
       .map(
         k =>
-          `<button data-mode="${k}" class="${s.mode === k ? 'on' : ''}">${D.MODES[k].name}<i class="st3">${[1, 2, 3].map(i => `<u class="${i <= (m[k] || 0) ? 'y' : ''}">${ic('star', 11)}</u>`).join('')}</i></button>`
+          `<button data-mode="${k}" class="${s.mode === k ? 'on' : ''}">${D.MODES[k].name}<i class="st3">${[1, 2, 3].map(i => `<u class="${i <= (m[k] || 0) ? 'y y-' + k : ''}">${ic('star', 11)}</u>`).join('')}</i></button>`
       )
       .join('')}</div><div class="li" data-scroll>
     <b class="sec">Kártyák, amik eshetnek</b><div class="drops">${D.dropTable(L, s.mode)
@@ -490,7 +498,7 @@ function levelPanel(L) {
           `<div class="dc q-${d.rar} ${s.towers[d.t] ? '' : 'unk'}"><img src="${tp(d.t, 1)}" alt=""><span><b>${D.TOWERS[d.t].name}</b><small>${d.a === d.b ? d.a : d.a + '–' + d.b} db · ${pct(d.ch)}</small></span></div>`
       )
       .join('')}</div>
-    <b class="sec">Hősfelszerelés</b><small class="hint">Meglévő tárgyaidhoz ${D.ICPICK[s.mode]} helyen jár 1–4 kártya, a viselt tárgyakhoz nagyobb eséllyel.</small><div class="drops">${first ? `<div class="dc q-${D.ITEMS[L.gift].rar}"><img src="${ip(L.gift)}" alt=""><span><b>${D.ITEMS[L.gift].name}</b><small>első győzelem ajándéka</small></span></div>` : ''}${D.itemTable(
+    ${st < 3 ? `<small class="hint">Az első 3 csillag ezen a fokozaton: +${D.starGift(L, s.mode)} kártya a paklid két leggyengébb tornyának (epikusból, legendásból kevesebb).</small>` : ''}<b class="sec">Hősfelszerelés</b><small class="hint">Meglévő tárgyaidhoz ${D.ICPICK[s.mode]} helyen jár 1–4 kártya, a viselt tárgyakhoz nagyobb eséllyel.</small><div class="drops">${first ? `<div class="dc q-${D.ITEMS[L.gift].rar}"><img src="${ip(L.gift)}" alt=""><span><b>${D.ITEMS[L.gift].name}</b><small>első győzelem ajándéka</small></span></div>` : ''}${D.itemTable(
       s,
       L,
       s.mode
