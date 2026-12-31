@@ -96,10 +96,12 @@ function tp(k, l, pc) {
         q.translate(0, -52);
         DR.UNIT.ally({ t: 0.3 });
       } else {
+        const up = nw && DR.TIP && DR.TIP[k], // ezek a menüben enyhén fölfelé céloznak
+          a = up ? -0.3 : 0.5;
         q.save();
-        DR.TT[k](l, 0.5, 0, 1.03, 0);
+        DR.TT[k](l, up ? DR.tilt(a) : a, 0, 1.03, 0);
         q.restore();
-        if (DR.TX[k] && k !== 'cryo') DR.TX[k](l, 0.5, k === 'tesla' ? 0.3 : 0, 1.03, 0);
+        if (DR.TX[k] && k !== 'cryo') DR.TX[k](l, a, k === 'tesla' ? 0.3 : 0, 1.03, 0);
       }
       DR.paint(null);
     }, 300))

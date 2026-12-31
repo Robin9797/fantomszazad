@@ -677,9 +677,10 @@ function mapDraw() {
     },
     Math.sin(time * 2) * 0.05
   );
+  // a hős a jelző mellett, a felirat fölött áll (képpontban mérve, mert a felirat mérete nem nő a térképpel)
   dAt(
-    W[1] - 58,
-    W[2] + 16,
+    W[1] - 52 / WM.k,
+    W[2] - 1 / WM.k,
     () => {
       dF(dE(0, 2, 24, 7), OUT2, 0.3);
       DR.UNIT.hero({ t: time });

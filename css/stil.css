@@ -236,6 +236,7 @@ button.arm.poor {
     inset -4px -4px 0 #564c46;
 }
 .node em {
+  text-shadow: none; /* a gombok sötét árnyéka itt megduplázná a betűket */
   background: linear-gradient(#fff3d0, #e8c88a);
   color: #3a2010;
   border: 3px solid var(--ink);

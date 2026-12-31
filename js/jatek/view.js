@@ -679,10 +679,12 @@ function events() {
     } else if (e.k === 'mlay') {
       const t = e.t;
       t.kick = 1;
-      const h = -(DR.TOP.mine(t.l) - 20) / 100;
+      const mz = G2.on && DR.MUZ('mine', t.l, t.a),
+        h = mz ? mz[1] : -(DR.TOP.mine(t.l) - 20) / 100,
+        dx = mz ? mz[0] : Math.cos(t.a) * 0.4;
       flying.push({
         k: 'mine',
-        x0: t.x + Math.cos(t.a) * 0.4,
+        x0: t.x + dx,
         z0: t.z,
         y0: h,
         x: e.m.x,
@@ -695,7 +697,7 @@ function events() {
           puff(e.m.x, e.m.z, 0.1, 4, 0.4, '#e8d8b0', 0.4);
         }
       });
-      puff(t.x + Math.cos(t.a) * 0.4, t.z, h, 3, 0.5, '#e8e2d6', 0.4);
+      puff(t.x + dx, t.z, h, 3, 0.5, '#e8e2d6', 0.4);
       snd('gren');
     } else if (e.k === 'march') {
       puff(e.t.x, e.t.z + 0.4, 0.1, 5, 0.6, '#e8d8b0', 0.5);
@@ -994,15 +996,16 @@ function events() {
       snd('tesla');
     } else if (e.k === 'flame') {
       const t = e.t,
+        mz = G2.on && DR.MUZ('flame', t.l, t.a), // az új rajzon a tölcsér szájából indul
         r0 = 0.62,
         R = t.S.range;
       for (let i = 0; i < 4; i++) {
         const a = t.a + rnd(0.2),
           v = R * (1.5 + Math.random() * 0.6);
-        pt('fire2', t.x + Math.cos(t.a) * r0, t.z + (Math.sin(t.a) * r0) / S.KZ, 0.52, {
+        pt('fire2', t.x + (mz ? mz[0] : Math.cos(t.a) * r0), t.z + (mz ? 0 : (Math.sin(t.a) * r0) / S.KZ), mz ? mz[1] : 0.52, {
           vx: Math.cos(a) * v,
           vz: (Math.sin(a) * v) / S.KZ,
-          vy: -0.55 + rnd(0.3),
+          vy: (mz ? -0.9 : -0.55) + rnd(0.3),
           l: 0.5,
           s0: 0.1,
           s1: 0.42
@@ -1033,9 +1036,9 @@ function events() {
     } else if (e.k === 'rail') {
       const t = e.t;
       t.kick = 1;
-      const y = -(DR.TOP.rail(t.l) - 24) / 100,
-        n = G2.on ? 0.98 : 0.75,
-        a = [t.x + Math.cos(t.a) * n, t.z + (Math.sin(t.a) * n * (G2.on ? 0.7 : 1)) / S.KZ, y];
+      const mz = G2.on && DR.MUZ('rail', t.l, t.a),
+        y = mz ? mz[1] : -(DR.TOP.rail(t.l) - 24) / 100,
+        a = mz ? [t.x + mz[0], t.z, y] : [t.x + Math.cos(t.a) * 0.75, t.z + (Math.sin(t.a) * 0.75) / S.KZ, y];
       tracers.push(
         { a, b: [e.x, e.z, 0.5], c: t.l > 3 ? '#ffb05a' : '#7ff2ff', w: e.big ? 15 : 10, l: 0.42, m: 0.42 },
         { a, b: [e.x, e.z, 0.5], c: '#ffffff', w: 7, l: 0.3, m: 0.3 }

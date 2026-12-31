@@ -1,5 +1,15 @@
 # Változások
 
+## 2026. december 31. – negyedik változat
+
+**Új**
+- Az Aknarakó, a Lángszóró, a Sínágyú és a Tesla-torony új rajzot kapott, mind a négy szinten más kinézettel.
+- A láng, a sugár és az akna pontosan a cső végéből indul.
+
+**Javítva**
+- A hadjárattérkép feliratai élesek, nem duplázódnak a betűk.
+- A hős a térképen a pályajelző mellett áll, nem mögötte.
+
 ## 2026. december 31. – harmadik változat
 
 **Új**

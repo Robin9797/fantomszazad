@@ -282,37 +282,261 @@
       O(E(-30, -39, 4.6), '#ff5a3c', { w: 2.6, flat: 1 });
     }
   };
-  // ---- TESLA ----
-  const coil = l => ({ h: 34 + l * 9, r: 13 + l * 2 });
+  // ---- közös apróságok a lenti tornyokhoz ----
+  // izzó pont: fényudvar, szín, fehér mag
+  const glow = (x, y, r, c) => {
+    F(E(x, y, r * 1.7), c, 0.28);
+    O(E(x, y, r), c, { w: 2.4, flat: 1 });
+    F(E(x - r * 0.2, y - r * 0.25, r * 0.45), '#ffffff');
+  };
+  // forgó állvány: tárcsa, két villaág, tengely (a cső ezen billen)
+  const yoke = (l, c, h) => {
+    disc(36, 13, -4, '#4a5166', 3.2);
+    disc(27, 9, -8, '#6f7a90', 2.8);
+    body(`M-19 -5L-13 ${-h}Q0 ${-h - 7} 13 ${-h}L19 -5Q0 5 -19 -5Z`, c, `M4 ${-h - 12}H26V8H7Z`, `M-14 -9L-10 ${-h + 1}H-5L-8 -8Z`, 3.2);
+    if (l > 1) for (const x of [-11, 11]) bolt(x, -9, 1.7);
+  };
+  // a rajz kerete billentve: x előre, y lefelé, a tengely (px, py)
+  const aim = (px, py, a, back, f) => at(px - back * Math.cos(a), py - back * Math.sin(a), f, a);
+  // ---- LÁNGSZÓRÓ ---- gömbölyű üzemanyagtartály hátul, vastag cső, széles tölcsér; 3. szinttől sárkányfej
+  const FLN = [0, 50, 56, 62, 66]; // a torkolat távolsága a tengelytől
+  const flame = (l, a, k) => {
+    G2.soft = 1;
+    const ac = pc(AC.flame),
+      metal = l === 4 ? '#454c6c' : l === 3 ? '#8590a6' : '#59627a',
+      red = '#d8402c',
+      brass = '#ffc83a',
+      py = -30;
+    yoke(l, l === 1 ? '#8f5e32' : metal, 26);
+    // tartály: álló palack a cső mögött
+    const tank = (x, y, w, h, c) => {
+      body(`M${x - w} ${y}V${y - h}Q${x - w} ${y - h - w * 0.95} ${x} ${y - h - w * 0.95}Q${x + w} ${y - h - w * 0.95} ${x + w} ${y - h}V${y}Q${x} ${y + w * 0.7} ${x - w} ${y}Z`, c, `M${x + w * 0.3} ${y - h - 30}h40v${h + 60}h-40Z`, `M${x - w * 0.72} ${y - 4}V${y - h}q0 ${-w * 0.4} ${w * 0.36} ${-w * 0.5}V${y - 3}Z`, 3.4);
+      const m = y - h * 0.52;
+      F(`M${x - w + 1.7} ${m - 5}Q${x} ${m + w * 0.3 - 5} ${x + w - 1.7} ${m - 5}V${m + 4}Q${x} ${m + w * 0.3 + 4} ${x - w + 1.7} ${m + 4}Z`, brass);
+      L(`M${x - w} ${m - 5}Q${x} ${m + w * 0.3 - 5} ${x + w} ${m - 5}M${x - w} ${m + 4}Q${x} ${m + w * 0.3 + 4} ${x + w} ${m + 4}`, 2, OUT);
+      O(RR(x - 5, y - h - w * 0.95 - 7, 10, 8, 2), '#4a5166', { w: 2.6, flat: 1 });
+      L(`M${x - 6} ${y - h - w * 0.95 - 8}h12`, 3.6, OUT);
+    };
+    if (l > 2) tank(-38, -8, 11, 28, dk(red, 0.18));
+    tank(l > 2 ? -21 : -25, -5, l > 2 ? 13 : 15, l === 1 ? 24 : 30, red);
+    // láng jel a tartályon
+    const fx = l > 2 ? -21 : -25;
+    F(`M${fx} -31Q${fx + 9} -22 ${fx + 5} -15Q${fx + 2} -10 ${fx - 3} -12Q${fx - 9} -16 ${fx - 4} -23Q${fx - 2} -25 ${fx} -31Z`, OUT);
+    F(`M${fx} -26Q${fx + 5} -20 ${fx + 2.5} -16Q${fx} -13 ${fx - 3} -15Q${fx - 5} -18 ${fx - 2} -21Z`, '#fff1b8');
+    // tömlő a tartálytól a csőig
+    const hose = `M${fx + 8} -8Q${fx + 22} 2 ${fx + 30} -14`;
+    L(hose, 9.5, OUT);
+    L(hose, 5, '#3f465c');
+    aim(4, py, a, k * 6, () => {
+      const n = FLN[l];
+      if (l < 3) {
+        // cső hűtőlyukakkal, réz gyűrűvel
+        tube(6, n - 12, 0, 8, metal);
+        for (let x = 15; x < n - 16; x += 8) F(E(x, 0.5, 2.4, 3.2), OUT);
+        // tölcsér
+        body(`M${n - 15} -8L${n} -14V14L${n - 15} 8Z`, l === 1 ? '#a86f3a' : ac, `M${n - 18} 3H${n + 4}V18H${n - 18}Z`, `M${n - 13} -7L${n - 2} -11V-7L${n - 13} -4Z`, 3.2);
+        O(E(n, 0, 5, 14), '#5a1a14', { w: 3, flat: 1 });
+        F(E(n + 0.6, 0, 2.6, 9), '#ff8a2a');
+        F(E(n + 1, 0, 1.3, 5), '#ffe58a');
+        // gyújtóláng csöve
+        X(`M12 11H${n - 5}`, 3, brass, 3.6);
+      } else {
+        // sárkányfej: tarajok, felső és alsó állkapocs, fogak, izzó torok
+        const sk = l === 3 ? '#6f9a34' : '#b8303a',
+          bl = l === 3 ? '#d8c25a' : brass;
+        tube(4, 26, 0, 10, metal);
+        for (let i = 0; i < 4; i++) O(`M${14 + i * 8} ${-13 - (i === 1 || i === 2 ? 3 : 0)}l-8 -11l13 5Z`, bl, { w: 2.6, x: 1, y: 2, h: 0 });
+        if (l === 4) {
+          // hátrahajló szarvak
+          for (const [x, y] of [
+            [22, -15],
+            [30, -17]
+          ])
+            O(`M${x} ${y}Q${x - 6} ${y - 18} ${x - 25} ${y - 19}Q${x - 14} ${y - 9} ${x - 9} ${y + 3}Z`, '#fff3d8', { w: 2.8, x: 3, y: 3, h: 0 });
+        }
+        F(`M24 -4H${n}V12H24Z`, '#5a1a14');
+        F(E(n - 16, 4, 15, 6), '#ff8a2a');
+        F(E(n - 13, 4, 9, 3.4), '#ffe58a');
+        body(`M14 6Q26 11 34 11L${n - 5} 10Q${n + 1} 15 ${n - 6} 20Q34 25 18 17Q10 12 14 6Z`, dk(sk, 0.12), `M10 17H${n + 4}V30H10Z`, 0, 3.2);
+        body(`M10 -13Q22 -20 34 -17Q42 -17 48 -12Q${n - 6} -14 ${n + 3} -8Q${n + 6} -3 ${n + 1} 0L34 2Q26 12 12 11Q4 0 10 -13Z`, sk, `M8 3L34 -2L${n + 8} -4V14H8Z`, `M14 -12Q24 -17 34 -14L32 -10Q22 -12 13 -7Z`, 3.4);
+        for (let i = 0; i < 4; i++) {
+          const x = 36 + (i * (n - 40)) / 4;
+          O(`M${x} 1l3 7l3.5 -7.500Z`, '#fff8ea', { w: 1.6, flat: 1 });
+          O(`M${x + 2} 11.500l3 -6l3 6Z`, '#fff8ea', { w: 1.6, flat: 1 });
+        }
+        O(E(33, -8.5, 6.4, 5.4), '#ffe25a', { w: 2.6, flat: 1 });
+        F(E(35, -8, 2, 4), OUT);
+        L('M25 -16L41 -10.500', 3.8, OUT);
+        F(E(n - 2, -6.5, 2.2, 1.6), OUT);
+        for (const [x, y] of [
+          [15, -3],
+          [21, 3],
+          [23, -6]
+        ])
+          L(`M${x} ${y}q3 3.500 6 0`, 2, dk(sk, 0.42));
+      }
+      // tengelycsap
+      O(E(0, 0, 9), metal, { w: 3, x: 2, y: 2, h: 0 });
+      F(E(0, 0, 4), brass);
+    });
+    if (l > 1 && l < 3) star(0, -14, 6.4, '#ffd23e');
+  };
+  // ---- AKNARAKÓ ---- zömök mozsárcső, elöl a kilövésre váró akna, oldalt tárazott aknák
+  const MIN = [0, 40, 43, 46, 50];
+  const mineP = (x, y, z, l) => at(x, y, () => DR.MISC.mine(0, l > 2 ? '#d8703a' : 0), 0, z);
+  const mine = (l, a, k) => {
+    G2.soft = 1;
+    const ac = pc(AC.mine),
+      col = l === 4 ? '#454c6c' : l === 3 ? '#8590a6' : l === 2 ? '#8aa040' : '#7f8f3c',
+      brass = '#ffc83a',
+      py = -31;
+    yoke(l, l === 1 ? '#8f5e32' : '#59627a', 26);
+    // tár: egymásra rakott aknák a cső mögött, tartókeretben
+    const N = [0, 3, 3, 4, 5][l],
+      hx = -31;
+    body(RR(hx - 17, -11, 34, 11, 3), '#4a5166', `M${hx + 5} -14h20v20h-20Z`, 0, 3);
+    for (let i = 0; i < N; i++) mineP(hx, -11 - i * 9, 0.92, l);
+    for (const x of [hx - 17, hx + 17]) X(`M${x} -8V${-14 - N * 9}`, 3, l > 3 ? brass : '#8a93a6', 3.6);
+    aim(5, py, a, k * 9, () => {
+      const n = MIN[l],
+        r = [0, 13, 14.5, 15.5, 17][l];
+      // cső: hátul vastagabb, elöl perem
+      body(`M-16 ${-r * 0.75}Q-19 0 -16 ${r * 0.75}Q-10 ${r + 2} 4 ${r + 1}L${n - 6} ${r - 1}V${-r + 1}L4 ${-r - 1}Q-10 ${-r - 2} -16 ${-r * 0.75}Z`, col, `M-22 ${r * 0.3}H${n + 4}V${r + 8}H-22Z`, `M-9 ${-r + 1}L${n - 8} ${-r + 3.5}V${-r + 7.5}L-10 ${-r + 6}Z`, 3.4);
+      for (const x of l > 1 ? [6, 18] : [12]) {
+        F(`M${x} ${-r - 0.6}h6.500v${r * 2 + 1.2}h-6.500Z`, l > 3 ? brass : ac);
+        L(`M${x} ${-r - 1}v${r * 2 + 2}M${x + 6.5} ${-r - 1}v${r * 2 + 2}`, 2.4, OUT);
+      }
+      body(RR(n - 11, -r - 3.5, 11, r * 2 + 7, 3.5), l > 3 ? brass : lt(col, 0.18), `M${n - 13} ${r * 0.3}h16v30h-16Z`, `M${n - 9} ${-r - 1}h6v${r * 0.5}h-6Z`, 3.2);
+      O(E(n, 0, 5.5, r + 1.5), '#1f1a2b', { w: 3, flat: 1 });
+      // a kilövésre váró akna orra
+      if (k < 0.3) {
+        O(E(n + 1.5, 0, 4.2, r - 4), l > 2 ? '#d8703a' : '#8a9a4a', { w: 2.4, flat: 1 });
+        F(E(n + 3, 0, 1.9, 4), '#ff4a34');
+      }
+      if (l > 2) {
+        // figyelmeztető csíkok a farán
+        const g = G();
+        g.save();
+        g.clip(DR.P(RR(-13, -r * 0.55, 15, r * 1.1, 2)));
+        F(RR(-13, -r * 0.55, 15, r * 1.1, 2), brass);
+        for (let i = -2; i < 4; i++) F(`M${-13 + i * 7} ${r}l9 ${-r * 2}h3.500l-9 ${r * 2}Z`, OUT);
+        g.restore();
+        L(RR(-13, -r * 0.55, 15, r * 1.1, 2), 2.2, OUT);
+      }
+    });
+    // tengelycsap és célzókerék
+    O(E(5, py, 9.5), '#6f7a90', { w: 3, x: 2, y: 2, h: 0 });
+    L(`M5 ${py - 6}v12M-1 ${py}h12`, 2.2, OUT);
+    F(E(5, py, 2.8), brass);
+  };
+  // ---- SÍNÁGYÚ ---- két hosszú sín, köztük izzó energiasáv, tekercsek; hátul áramfejlesztő
+  const RLN = [0, 74, 80, 86, 92];
+  const rail = (l, a, k) => {
+    G2.soft = 1;
+    const ac = pc(AC.rail),
+      gl = l > 3 ? '#ffa23a' : '#5adcff',
+      hull = l === 4 ? '#454c6c' : l === 3 ? '#8590a6' : ac,
+      steel = l === 4 ? '#8a93b0' : '#aab4c4',
+      brass = '#ffc83a',
+      py = -34;
+    yoke(l, l === 1 ? '#8f5e32' : '#59627a', 29);
+    // áramfejlesztő hátul, kábellel
+    body(RR(-49, -31, 25, 30, 4), '#59627a', 'M-33 -34h14v40h-14Z', 'M-46 -28h16v4h-16Z', 3.2);
+    for (let i = 0; i < (l > 1 ? 3 : 2); i++) glow(-42 + i * 7.5 + (l > 1 ? 0 : 3), -11, 2.2, gl);
+    L('M-45 -20H-28', 2.2, OUT);
+    const cb = `M-31 -29Q-28 -46 -12 -40`;
+    L(cb, 8, OUT);
+    L(cb, 3.8, l > 3 ? brass : '#d8573a');
+    aim(4, py, a, k * 12, () => {
+      const n = RLN[l],
+        h = 9 + l;
+      // energiasáv a sínek között
+      F(RR(8, -h + 2, n - 12, h * 2 - 4, 2), OUT);
+      F(RR(12, -4.2, n - 18, 8.4, 3), gl, 0.55);
+      F(RR(12, -2, n - 18, 4, 2), '#f4fdff');
+      // a két sín, ferdén levágott orral
+      for (const s of [-1, 1]) {
+        const y0 = s * (h - 3.5),
+          y1 = s * (h + 4.5);
+        body(`M4 ${y0}H${n - 6}L${n + (s < 0 ? 6 : 1)} ${y0 + s * 1.5}L${n - 3} ${y1}H4Z`, steel, s > 0 ? `M0 ${y0 + 3}H${n + 9}V${y1 + 6}H0Z` : 0, s < 0 ? `M8 ${y1 + 1.5}H${n - 5}v2.600H8Z` : 0, 3);
+      }
+      // tekercsek
+      const m = l < 3 ? 2 : 3;
+      for (let i = 0; i < m; i++) {
+        const x = 27 + (i * (n - 45)) / (m - 1);
+        body(RR(x - 5, -h - 7.5, 10, h * 2 + 15, 3), l > 3 ? brass : '#4a5166', `M${x + 1} ${-h - 10}h8v${h * 2 + 20}h-8Z`, `M${x - 3.4} ${-h - 5}h2.600v${h * 2 + 9}h-2.600Z`, 3);
+        glow(x, 0, 3.4, gl);
+      }
+      // géptest: szögletes páncéldoboz, kémlelőablak
+      const b = 15 + l;
+      body(`M-24 ${-b + 5}L-15 ${-b - 2}H9L17 ${-b + 6}V${b - 5}L10 ${b + 1}H-17L-24 ${b - 5}Z`, hull, `M-28 4H22V${b + 8}H-28Z`, `M-14 ${-b + 1.5}H8l3 4H-18Z`, 3.6);
+      if (l > 2) O(`M-9 ${-b - 2}l-9 -11h13l6 11Z`, l > 3 ? brass : ac, { w: 2.8, x: 2, y: 2, h: 0 });
+      glow(-4, -1, 6.4 + l * 0.4, gl);
+      for (const [x, y] of [
+        [-17, -b + 7],
+        [11, -b + 7],
+        [11, b - 6],
+        [-17, b - 6]
+      ])
+        bolt(x, y, 1.6);
+      // célzótávcső
+      if (l > 1) {
+        tube(-3, 18, -b - 9, 4, '#3f465c');
+        O(E(18, -b - 9, 2.6, 4.6), gl, { w: 2.2, flat: 1 });
+        X(`M6 ${-b - 5}v4`, 3, '#3f465c', 3.4);
+      }
+    });
+  };
+  // ---- TESLA ---- karcsú kúp rézgyűrűkkel, a tetején nagy, fénylő gömb gallérral
+  const coil = l => ({ h: 41 + l * 5, r: 15 + l * 2 });
   const tesla = l => {
     G2.soft = 1;
     const { h, r } = coil(l),
       ac = pc(AC.tesla),
-      cu = l < 4 ? '#d98a4a' : '#ffc83a';
-    if (l > 2)
-      for (const s of [-1, 1]) {
-        X(`M${s * 38} 2V-18`, 6, '#59627a');
-        for (let i = 0; i < 3; i++) O(RR(s * 38 - 8, -8 - i * 7, 16, 6, 3), cu, { w: 2.4, x: 4, y: 0, h: 0 });
-        O(E(s * 38, -31, 7.6), '#8fe0ff', { w: 3, x: 2.4, y: 2.4, h: 0 });
-        F(E(s * 38 - 2.4, -33.4, 2.4), '#ffffff');
+      cu = l === 4 ? '#ffc83a' : '#e08a3e',
+      orb = l < 4 ? '#6cc4ff' : '#a878ff';
+    // oldalsó szigetelőoszlopok kis gömbbel, kábellel
+    if (l > 1)
+      for (const s of l > 2 ? [-1, 1] : [1]) {
+        const cbl = `M${s * 36} -22Q${s * 26} -30 ${s * 17} -20`;
+        L(cbl, 7, OUT);
+        L(cbl, 3, '#d8573a');
+        X(`M${s * 39} 2V-14`, 6, '#59627a');
+        for (let i = 0; i < 3; i++) body(RR(s * 39 - 9, -7 - i * 7.5, 18, 6.5, 3), '#f1e6d0', `M${s * 39 + 2} ${-9 - i * 7.5}h12v12h-12Z`, 0, 2.6);
+        O(E(s * 39, -31, 8), orb, { w: 3, x: 2.4, y: 2.4, h: 0 });
+        F(E(s * 39 - 2.6, -33.6, 2.6), '#ffffff');
       }
-    disc(33, 12, -3, '#4a5166', 3.2);
-    body(`M-24 -2L-10 ${-h}H10L24 -2Q0 9 -24 -2Z`, dk(ac, 0.2), `M4 ${-h - 4}L10 12H30V${-h - 4}Z`, 0);
-    const n = 3 + l;
+    disc(35, 13, -3, '#4a5166', 3.2);
+    disc(27, 9.5, -8, dk(ac, 0.1), 2.8);
+    // mag
+    body(`M-19 -7L-9 ${-h}H9L19 -7Q0 4 -19 -7Z`, ac, `M3 ${-h - 4}L8 12H30V${-h - 4}Z`, `M-14 -9L-7 ${-h}H-4L-8 -8Z`, 3.2);
+    // rézgyűrűk: elöl ívelt, felül fényes; fölfelé keskenyednek
+    const n = 3 + l,
+      Y0 = -13,
+      Y1 = -h + 9;
     for (let i = 0; i < n; i++) {
-      const y = -8 - (i * (h - 14)) / (n - 1),
-        w = 25 - (i * 11) / (n - 1);
-      body(`M${-w} ${y}Q${-w - 4} ${y - 7} ${-w + 3} ${y - 7}H${w - 3}Q${w + 4} ${y - 7} ${w} ${y}Q0 ${y + 7} ${-w} ${y}Z`, cu, `M${w * 0.3} ${y - 12}h40v24h-40Z`, `M${-w * 0.8} ${y - 6}h${w * 0.5}v3h${-w * 0.5}Z`, 2.8);
+      const u = i / (n - 1),
+        y = Y0 + (Y1 - Y0) * u,
+        w = 23 - u * 10,
+        q = 4.6 - u * 0.8;
+      body(`M${-w} ${y - q}Q${-w - 4.5} ${y - q} ${-w - 4} ${y}Q${-w - 3} ${y + q * 0.6} ${-w + 2} ${y + q + 0.6}Q0 ${y + q + 5} ${w - 2} ${y + q + 0.6}Q${w + 3} ${y + q * 0.6} ${w + 4} ${y}Q${w + 4.5} ${y - q} ${w} ${y - q}Q0 ${y + 2.4} ${-w} ${y - q}Z`, cu, `M${w * 0.35} ${y - 14}h40v30h-40Z`, `M${-w * 0.86} ${y - q + 1.8}Q${-w * 0.5} ${y + 0.6} ${-w * 0.1} ${y + 0.8}V${y + 3.4}Q${-w * 0.6} ${y + 2.8} ${-w * 0.9} ${y + 1}Z`, 2.8);
     }
-    body(`M-15 ${-h - 2}H15L12 ${-h + 7}Q0 ${-h + 11} -12 ${-h + 7}Z`, '#6f7a90', `M4 ${-h - 6}h20v20h-20Z`, 0, 3);
-    if (l === 4)
-      for (const s of [-1, 0.0001, 1]) if (Math.abs(s) > 0.5) O(`M${s * 11} ${-h + 2}Q${s * (r + 17)} ${-h - r * 0.6} ${s * (r * 0.72)} ${-h - r * 2.1}Q${s * (r + 5)} ${-h - r * 0.8} ${s * 5} ${-h - 2}Z`, '#ffc83a', { w: 3, x: 3, y: 0, h: 0 });
+    // gallér a gömb alatt
+    body(`M-17 ${-h - 4}Q0 ${-h + 2} 17 ${-h - 4}L13 ${-h + 6}Q0 ${-h + 11} -13 ${-h + 6}Z`, l === 4 ? '#ffc83a' : '#8a93a6', `M4 ${-h - 10}h20v24h-20Z`, 0, 3);
     const oy = -h - r * 0.86;
-    O(E(0, oy, r), l < 4 ? '#7fc8ff' : '#b48cff', { w: 3.6, x: r * 0.3, y: r * 0.3, h: 0 });
-    F(E(-r * 0.1, oy - r * 0.08, r * 0.62), l < 4 ? '#c4ecff' : '#e0ccff');
-    F(E(-r * 0.3, oy - r * 0.34, r * 0.28), '#ffffff');
-    // villámjel
-    O('M3 -22L-9 -5H-1L-5 9L10 -10H2L7 -22Z', '#ffd23e', { w: 2.8, flat: 1 });
+    // karmok a gömb körül
+    if (l > 2)
+      for (const s of [-1, 1])
+        O(`M${s * 9} ${-h + 1}Q${s * (r + 15)} ${-h - r * 0.35} ${s * (r * 0.86)} ${-h - r * 1.95}Q${s * (r + 4)} ${-h - r * 0.7} ${s * 5} ${-h - 3}Z`, l === 4 ? '#ffc83a' : '#8a93a6', { w: 3, x: 3, y: 0, h: 0 });
+    // gömb: fényudvar, két árnyalat, csillanás, benne villám
+    F(E(0, oy, r * 1.36), orb, 0.4);
+    body(E(0, oy, r), orb, `M${-r * 1.2} ${oy + r * 0.25}Q0 ${oy + r * 1.1} ${r * 1.2} ${oy - r * 0.3}V${oy + r * 1.4}H${-r * 1.2}Z`, 0, 3.6);
+    F(E(-r * 0.06, oy - r * 0.06, r * 0.62), l < 4 ? '#bfeaff' : '#dcc8ff');
+    L(`M${r * 0.12} ${oy - r * 0.62}L${-r * 0.24} ${oy - r * 0.02}L${r * 0.2} ${oy - r * 0.04}L${-r * 0.12} ${oy + r * 0.56}`, 3.4, '#ffffff');
+    F(E(-r * 0.42, oy - r * 0.46, r * 0.22, r * 0.16), '#ffffff');
+    // villámtábla elöl
+    O('M0 -21L14 2H-14Z', '#ffd23e', { w: 3, x: 0, y: 3, h: 0 });
+    F('M2 -14L-5 -5H-0.500L-3 1L5 -7.500H0.800L4 -14Z', OUT);
   };
   const tx = (l, a, k, t) => {
     // élő szikrák: olcsó, néhány vonal
@@ -333,6 +557,44 @@
       L(d, 2.8, '#e8fbff');
     }
   };
+  // a billenő tornyok csővége a felső rész rajzában: [tengely x, tengely y, csőhossz, hátrarúgás]
+  const TIP = { flame: l => [4, -30, FLN[l], 6], mine: l => [5, -31, MIN[l], 9], rail: l => [4, -34, RLN[l], 12] };
+  DR.TIP = TIP;
+  const tipAt = (k, l, a, kick) => {
+    const [px, py, n, b] = TIP[k](l),
+      f = Math.cos(a) < 0 ? -1 : 1,
+      t = DR.tilt(a),
+      q = n - b * (kick || 0);
+    return [f * (px + q * Math.cos(t)), py + q * Math.sin(t)];
+  };
+  const NTX = {
+    tesla: tx,
+    // őrláng a tölcsér előtt, lövéskor nagyobb
+    flame: (l, a, k, t, on) => {
+      const [x, y] = tipAt('flame', l, a, 0);
+      if (on) {
+        F(E(x, y, 9 + Math.sin(t * 40) * 2), '#ff9a2e');
+        F(E(x, y, 5), '#fff6c0');
+      } else {
+        const f = Math.cos(a) < 0 ? -1 : 1,
+          h = 9 + Math.sin(t * 20) * 1.8;
+        F(`M${x + f * 1} ${y + 5}Q${x + f * 9} ${y + 3} ${x + f * 5} ${y - h}Q${x - f * 1} ${y - 3} ${x + f * 1} ${y + 5}Z`, '#ff9a2e');
+        F(`M${x + f * 2} ${y + 4}Q${x + f * 6} ${y + 2} ${x + f * 4} ${y - h * 0.45}Q${x + f * 1} ${y - 1} ${x + f * 2} ${y + 4}Z`, '#fff1a8');
+      }
+    },
+    // töltés közben felfénylik a sínek vége
+    rail: (l, a, k, t) => {
+      const ch = Math.max(0, 1 - k * 1.3);
+      if (ch < 0.05) return;
+      const [x, y] = tipAt('rail', l, a, 0),
+        g = G();
+      g.save();
+      g.globalAlpha *= ch * (0.55 + 0.3 * Math.sin(t * 9));
+      F(E(x, y, 7 + ch * 4), l > 3 ? '#ffa23a' : '#5adcff');
+      F(E(x, y, 3.6), '#ffffff');
+      g.restore();
+    }
+  };
   // aknarakó: tartalék aknák és tábla a talp előtt
   const mines = l => {
     const m = (x, y, z) => at(x, y, () => DR.MISC.mine(0, l > 2 ? '#d8703a' : 0), 0, z);
@@ -346,10 +608,10 @@
     });
   };
   // ---- a többi felső rész: a meglévő rajz nagyobb méretben ----
-  const BIG = { radar: 1.32, dock: 1.12, flame: 1.36, cryo: 1.32, rail: 1.28, sat: 1.2, mine: 1.3 };
-  const NEW = { gun, rocket, tesla };
+  const BIG = { radar: 1.32, dock: 1.12, cryo: 1.32, sat: 1.2 };
+  const NEW = { gun, rocket, tesla, flame, mine, rail };
   // FLAT: ezek oldalnézetben billennek, nem fordulnak körbe (view.js drawTurret)
-  DR.FLAT = { gun: 0.4, rocket: 0.4 };
+  DR.FLAT = { gun: 0.4, rocket: 0.4, flame: 0.4, mine: 0.4, rail: 0.4 };
   const on = () => G2.on;
   for (const k of Object.keys(AC)) {
     const b0 = TB[k],
@@ -374,7 +636,7 @@
     if (x0)
       TX[k] = (l, ...r) => {
         if (!on()) return x0(l, ...r);
-        if (k === 'tesla') return tx(l, ...r);
+        if (NTX[k]) return NTX[k](l, ...r);
         const g = G();
         g.save();
         g.scale(BIG[k], BIG[k]);
@@ -384,12 +646,25 @@
   }
   // torkolat és kisülés helye pályaegységben: [x, magasság]
   DR.MUZ = (k, l, a) => {
+    if (TIP[k]) {
+      const [x, y] = tipAt(k, l, a, 0);
+      return [x / 100, -(TOP[k](l) + y) / 100];
+    }
     if (k === 'tesla') return [0, (-TOP.tesla(l) + coil(l).h + coil(l).r) / 100];
     const f = Math.cos(a) < 0 ? -1 : 1,
       t = DR.tilt(a),
       n = [0, 62, 66, 66, 74][l];
     return [(f * (9 + n * Math.cos(t))) / 100, (-TOP.gun(l) + 25 - n * Math.sin(t)) / 100];
   };
+  // kis ikonok az új felső részekhez: [x, y, méret, szint]
+  for (const [k, x, y, z, l] of [
+    ['flame', -8, 26, 0.7, 2],
+    ['rail', -12, 28, 0.62, 2],
+    ['tesla', 0, 38, 0.64, 1]
+  ]) {
+    const i0 = DR.ICON[k];
+    DR.ICON[k] = () => (on() ? at(x, y, () => TT[k](l, k === 'tesla' ? 0 : -0.16, 0, 0.1), 0, z) : i0());
+  }
   // célszög -> billenés, 9 fok körüli lépésekben (kevesebb kép a tárban)
   DR.tilt = a => {
     const b = Math.atan2(Math.sin(a), Math.abs(Math.cos(a)));
