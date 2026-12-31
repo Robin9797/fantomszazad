@@ -1,0 +1,464 @@
+/* ===== RAJZFILMES KEZELŐFELÜLET: a style.css után töltődik, csak a külsőt módosítja ===== */
+:root {
+  --ink: #23130f;
+  --pan: #5a3d28;
+  --pan2: #6e4c31;
+  --edge: #d79a45;
+  --wood: #6b482d;
+  --wood2: #54361f;
+}
+/* a címet a scenes.js rajzolja a vászonra, a HTML szöveg csak a forrása */
+#title h1,
+#title p {
+  opacity: 0;
+  animation: none;
+  pointer-events: none;
+}
+#title {
+  padding-bottom: calc(3.5cqh + var(--sb));
+}
+/* gombok: vastag, lenyomható test */
+button {
+  background: linear-gradient(#a87545, #7f5432 52%, #6f472a);
+  border-color: var(--ink);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 2px 0 #e0aa6a,
+    inset 0 -5px 0 #4c2e1a,
+    0 3px 0 #0005;
+  text-shadow: 0 2px 0 #0006;
+}
+button:active {
+  translate: 0 3px;
+  box-shadow:
+    inset 0 2px 0 #c08a50,
+    inset 0 -2px 0 #4c2e1a;
+}
+.big {
+  background: linear-gradient(#ffd84a, #ffb01e 50%, #f58a12);
+  box-shadow:
+    inset 0 2px 0 #fff3a8,
+    inset 0 -6px 0 #b8500c,
+    0 3px 0 #0005;
+  text-shadow: 0 1px 0 #ffe9a0;
+}
+.big:active {
+  box-shadow:
+    inset 0 2px 0 #fff3a8,
+    inset 0 -2px 0 #b8500c;
+}
+.big.poor {
+  text-shadow: none;
+  box-shadow:
+    inset 0 2px 0 #8a7a66,
+    inset 0 -5px 0 #3b3029;
+}
+#go {
+  color: #fff;
+  background: linear-gradient(#b9ea4a, #7cc62a 50%, #56a01c);
+  border-width: 5px;
+  border-radius: 20px;
+  padding: 10px 46px 15px;
+  -webkit-text-stroke: 7px #1d3a0c;
+  paint-order: stroke fill;
+  text-shadow: none;
+  box-shadow:
+    inset 0 3px 0 #ecffa0,
+    inset 0 -8px 0 #2f6a10,
+    0 5px 0 #0004;
+}
+/* kijelölt, sárga gomb */
+.seg .on,
+.tl .on,
+.fg .on,
+.hsel .on {
+  background: linear-gradient(#ffe56a, #ffc02a 55%, #f39a1a);
+  box-shadow:
+    inset 0 2px 0 #fff8c0,
+    inset 0 -5px 0 #b8640c;
+  text-shadow: none;
+}
+/* megvan, felszerelve, kész: zöld gomb */
+.in,
+button.arm,
+.mods .on,
+.pts .on,
+.cmds .on,
+#rad .sel,
+#rad .own,
+.perks .sel {
+  background: linear-gradient(#a4dc46, #6cb52a 55%, #4f9620);
+  box-shadow:
+    inset 0 2px 0 #e2ffa0,
+    inset 0 -5px 0 #2c5c12;
+}
+button.arm.poor {
+  background: #5d4531;
+  box-shadow: inset 0 0 0 2px #ff9a80;
+}
+/* lapok: deszkafal, rajta vastag keretű táblák */
+#panel {
+  background:
+    radial-gradient(120% 90% at 50% 0, #0000 45%, #1a0d0699),
+    repeating-linear-gradient(#0000 0 58px, #2f1b0f 58px 61px, #9a6a3f55 61px 63px),
+    linear-gradient(90deg, #7a5233, #865b39 30%, #74502f 62%, #825636);
+}
+.atbase #panel {
+  background: none;
+}
+.li,
+.td,
+.hb,
+.fi,
+.tl,
+.fg,
+.mg,
+.deck,
+.dt {
+  background: #2e1a10e0;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 3px #1c0e08,
+    inset 0 0 0 5px #a8713e,
+    0 3px 0 #0004;
+}
+.dt {
+  box-shadow:
+    inset 0 0 0 3px #1c0e08,
+    inset 0 0 0 5px color-mix(in srgb, var(--q) 78%, #3a2010),
+    0 3px 0 #0004;
+  padding: 11px;
+}
+.dt .td {
+  background: none;
+  box-shadow: none;
+  padding: 2px 4px;
+}
+.deck {
+  padding: 7px 9px;
+}
+.ph h2,
+#menu h1 {
+  filter: drop-shadow(0 3px 0 #0007);
+}
+/* fejléc: pénz, acél, energia; csata: élet, pénz, hullám */
+.res span,
+.res button,
+.stat span {
+  background: linear-gradient(#3a2416, #22120b);
+  border: 3px solid var(--ink);
+  border-radius: 13px;
+  padding: 4px 12px 5px 6px;
+  box-shadow:
+    inset 0 0 0 2px #b8803f,
+    0 3px 0 #0005;
+  text-shadow: 0 2px 0 #000a;
+}
+#dock {
+  background: linear-gradient(#8a5c38, #5f3d23);
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  padding: 7px 9px 9px;
+  gap: 8px;
+  box-shadow:
+    inset 0 2px 0 #c08a50,
+    inset 0 -4px 0 #3c2312,
+    0 4px 0 #0004;
+}
+#dock button {
+  min-width: 84px;
+  padding-bottom: 7px;
+}
+#lost {
+  background: linear-gradient(#3a2416, #22120b);
+}
+/* kártyák: ritkaság szerinti színes keret, vastag alj */
+.cd,
+.rc,
+.its button,
+.doll > button,
+.deck button {
+  border-radius: 13px;
+  background: linear-gradient(color-mix(in srgb, var(--q) 78%, #fff3d0), color-mix(in srgb, var(--q) 62%, #2a1712) 58%, color-mix(in srgb, var(--q) 34%, #2a1712));
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--q) 55%, #fff),
+    inset 0 -4px 0 color-mix(in srgb, var(--q) 40%, #1c0e08),
+    0 2px 0 #0004;
+}
+.cd.on,
+.its .on,
+.doll .on {
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--q) 55%, #fff),
+    inset 0 -4px 0 color-mix(in srgb, var(--q) 40%, #1c0e08),
+    0 0 0 3px #fff3c8;
+}
+.cd b,
+.doll > button small {
+  text-shadow:
+    0 1px 0 #1c0e08,
+    0 -1px 0 #1c0e08,
+    1px 0 0 #1c0e08,
+    -1px 0 0 #1c0e08;
+}
+.cd u {
+  margin-bottom: 3px;
+}
+.doll > button small {
+  letter-spacing: -0.02em;
+}
+.stage {
+  border-width: 4px;
+  border-radius: 16px;
+}
+.bar {
+  box-shadow: inset 0 0 0 2px #7a5230;
+}
+.bar i {
+  background: linear-gradient(#ffc83a, #f39a1a 55%, #c8700e);
+}
+/* hadjárat */
+.node span {
+  width: 54px;
+  height: 54px;
+  box-shadow:
+    inset 3px 3px 0 #ffb08a,
+    inset -4px -4px 0 #8a1c12;
+}
+.node.done span {
+  box-shadow:
+    inset 3px 3px 0 #d8f5a0,
+    inset -4px -4px 0 #2c5c12;
+}
+.node.lock span {
+  box-shadow:
+    inset 3px 3px 0 #b8aca0,
+    inset -4px -4px 0 #564c46;
+}
+.node em {
+  background: linear-gradient(#fff3d0, #e8c88a);
+  color: #3a2010;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  padding: 1px 10px 2px;
+  box-shadow: 0 2px 0 #0005;
+}
+.node em small {
+  color: #7a4a22;
+}
+.node em .y {
+  color: #e08a10;
+}
+/* csata gombjai */
+.ctl button,
+.sk button {
+  border-width: 4px;
+  border-radius: 16px;
+}
+.sk #hero {
+  box-shadow:
+    inset 0 0 0 2px #ffd98a,
+    0 4px 0 #0005;
+}
+#wave,
+#info,
+#toast {
+  background: linear-gradient(#4a2e1bf5, #2a170df5);
+  border: 4px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 2px #b8803f,
+    0 4px 0 #0004;
+}
+.say p,
+.dl > div {
+  border: 4px solid var(--ink);
+}
+.say p:before {
+  left: -10px;
+}
+
+/* győzelem: forgó sugarak az ablak mögött, konfetti előtte (csak transform mozog, ezt a telefon is olcsón rajzolja) */
+.party {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.party b {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150cqw;
+  height: 150cqw;
+  margin: -75cqw;
+  background: repeating-conic-gradient(#ffd86a40 0 9deg, #ffd86a00 9deg 18deg);
+  mask: radial-gradient(#000 12%, #0000 52%);
+  -webkit-mask: radial-gradient(#000 12%, #0000 52%);
+  animation: rays 40s linear infinite;
+}
+.party i {
+  position: absolute;
+  z-index: 2;
+  top: -24px;
+  width: 11px;
+  height: 17px;
+  border: 2px solid #2a1712;
+  border-radius: 3px;
+  animation: conf 3s linear both;
+}
+#modal .party ~ .box {
+  position: relative;
+}
+@keyframes rays {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes conf {
+  to {
+    transform: translate(var(--x), calc(100cqh + 60px)) rotate(var(--r));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .party i {
+    display: none;
+  }
+}
+.box h2 {
+  padding-top: 7px;
+}
+/* két főellenség egyszerre: jobbra húzódnak, hogy a hullámszámlálót ne takarják */
+#rivals:has(div + div) {
+  left: auto;
+  right: calc(122px + var(--sr));
+  transform: none;
+}
+/* a Claude alkalmazásban a felső sáv miatt keskenyebb a játék: a tornyok adatlapja férjen ki görgetés nélkül */
+@container (max-width: 880px) and (max-height: 440px) {
+  .towers .td .tb {
+    gap: 3px;
+  }
+  .towers .td .mks {
+    gap: 3px;
+  }
+  .towers .td .mks i {
+    font-size: 11.5px;
+    padding: 2px 7px;
+  }
+}
+/* ---- kiképzés ---- a tábornok kártyája alul középen, a gombok között */
+#coach {
+  display: none;
+  left: calc(166px + var(--sl));
+  right: calc(150px + var(--sr));
+  bottom: calc(10px + var(--sb));
+  z-index: 4;
+  background: #fffaf0;
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  padding: 7px 12px 7px 8px;
+  align-items: center;
+  gap: 10px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.train #coach:not([hidden]) {
+  display: flex;
+}
+#coach.in {
+  animation: coach 0.22s;
+}
+@keyframes coach {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+#coach img {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  border: 3px solid var(--ink);
+  flex: none;
+}
+#coach div {
+  flex: 1;
+}
+#coach p {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.24;
+}
+#coach u {
+  display: block;
+  height: 5px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: #e2d3b4;
+  overflow: hidden;
+}
+#coach s {
+  display: block;
+  height: 100%;
+  background: #7ab11f;
+}
+#coach button {
+  flex: none;
+  padding: 10px 16px;
+  font-size: 17px;
+}
+/* amíg a torony leírása látszik, addig a helyén van a kártya helyett */
+.train:has(#info:not([hidden])) #coach {
+  visibility: hidden;
+}
+.train #finger {
+  z-index: 5;
+  pointer-events: none;
+}
+#rad button.hl {
+  animation: hl 0.9s infinite;
+}
+@keyframes hl {
+  50% {
+    box-shadow:
+      0 0 0 5px var(--gold),
+      0 0 0 8px var(--ink);
+  }
+}
+.tlst {
+  list-style: none;
+  margin: 8px auto;
+  padding: 6px 18px 6px 12px;
+  background: #2a1712a0;
+  border-radius: 14px;
+  display: grid;
+  gap: 4px;
+  width: fit-content;
+  text-align: left;
+}
+.tlst li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+.tlst img {
+  width: 44px;
+  height: 44px;
+}
+.tlst b {
+  color: var(--gold);
+}
+.node.tr span {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #6ac0ff, #2a6aa8);
+  box-shadow:
+    inset 3px 3px 0 #bfe6ff,
+    inset -4px -4px 0 #174a78;
+}
+.node.tr em {
+  top: 54px;
+}

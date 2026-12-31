@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Fantomszázad</title>
+<meta name="claude:search" content="Fantomszázad: magyar nyelvű, rajzfilmes katonai toronyvédő játék böngészőben, telefonra. Öt pálya (Zöld völgy, Olajmező, Romváros, Reptér, Buldó erődje), 13 torony ritkasági szintekkel, három öltöztethető hős cserélhető fegyverekkel és ruhákkal, fejleszthető bázis öt épülettel, időjárás, párbajok, erősítőkártyák, végtelen mód, felhőmentés. Tower defense.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fantomszázad">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a1712">
+<meta property="og:title" content="Fantomszázad">
+<meta property="og:description" content="Rajzfilmes toronyvédő játék telefonra">
+<meta property="og:image" content="https://robin9797.github.io/fantomszazad/thumb.jpg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body class="title">
+<div id="app"><canvas id="gl"></canvas>
+<div id="title"><div><h1>Fantomszázad</h1><p>Tartsd a völgyet!</p></div><button id="go" class="big">Indulás!</button></div>
+<div id="menu"><button id="lost" hidden>Elveszett a haladásod? Itt visszakapod</button><div id="nodes"></div><h1>Hadjárat</h1><div id="hres"></div><div id="dock"><button data-p="base"><span data-ic="base"></span>Bázis<i class="dot" id="d-base" hidden></i></button><button data-p="tow"><span data-ic="tower"></span>Tornyok<i class="dot" id="d-tow" hidden></i></button><button data-p="hero"><span data-ic="hero"></span>Hős<i class="dot" id="d-hero" hidden></i></button><button data-p="foe"><span data-ic="skull"></span>Ellenségek</button><button data-p="med"><span data-ic="medal"></span>Kitüntetés<i class="dot" id="d-med" hidden></i></button></div><button id="gear" data-p="set" aria-label="Beállítások"><span data-ic="gear"></span></button></div>
+<div id="bat"><div id="waves"></div><div id="finger"><span></span></div>
+<div class="stat"><span id="lvb"><i id="lvi"></i><b id="lv">20</b></span><span><i id="csi"></i><b id="cs">0</b></span><span><i id="wvi"></i><b id="wv">0</b></span></div><div id="rivals"></div><div id="wx" hidden></div>
+<div class="ctl"><button id="spd" aria-label="Kétszeres sebesség"></button><button id="pau" aria-label="Szünet"></button></div>
+<div class="sk l"><button id="hero" aria-label="Hős mozgatása"><u><s id="hhp"></s></u><i></i></button><button id="snipe" aria-label="Mesterlövés"><i></i></button></div>
+<div class="sk r"><button id="c-squad" aria-label="Erősítés"><i></i></button><button id="c-air" aria-label="Légicsapás"><i></i></button><button id="c-drop" aria-label="Utánpótlás"><i></i></button><button id="c-arty" aria-label="Tüzérségi tűz"><i></i></button></div>
+<div id="info" hidden></div><div id="wave" hidden></div><div id="rad"></div><button id="dodge" hidden>Kitérés!</button><div id="vs"></div></div>
+<div id="panel" hidden></div><div id="coach" hidden></div><div id="dlg" hidden></div><div id="toast" role="status"></div><div id="fps" hidden></div><div id="modal" hidden></div>
+<div id="load"><b>Fantomszázad</b>Felvonul a század…</div></div>
+<script src="data.js"></script>
+<script src="sim.js"></script>
+<script src="draw.js"></script>
+<script src="tanks.js"></script>
+<script src="towers3.js"></script>
+<script src="towers2.js"></script>
+<script src="map.js"></script>
+<script src="lands2.js"></script>
+<script src="paint.js"></script>
+<script src="aiatlas.js"></script>
+<script src="ai.js"></script>
+<script src="ground2.js"></script>
+<script src="ground3.js"></script>
+<script src="ground4.js"></script>
+<script src="viper.js"></script>
+<script src="cel.js"></script>
+<script src="bab.js"></script>
+<script src="towers4.js"></script>
+<script src="view.js"></script>
+<script src="warm.js"></script>
+<script src="sound.js"></script>
+<script src="scenes.js"></script>
+<script src="base.js"></script>
+<script src="ui.js"></script>
+<script src="train.js"></script>
+<script src="keep.js"></script>
+<script src="menu.js"></script>
+</body>
+</html>
