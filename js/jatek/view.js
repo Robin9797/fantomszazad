@@ -1058,6 +1058,50 @@ function events() {
         s.seen.wxIce = 1;
         toast('<b>Befagyott egy tornyod!</b>Koppints rá párszor, és kiolvad.');
       }
+    } else if (e.k === 'sur') {
+      const Q = D.SURP[e.s];
+      surBand(e.s);
+      snd(Q.good ? 'combo' : e.s === 'shell' ? 'warn' : 'horn');
+      if (e.s === 'thief') later(1, () => say(e.e, D.TALK.thief[0], 2.2));
+      if (e.s === 'frost') {
+        flashT = 0.2;
+        cam.sh = 0.2;
+      }
+      if (e.s === 'rush') cam.sh = 0.25;
+      if (e.s === 'help') snd('jet');
+    } else if (e.k === 'thiefoff') {
+      say(HQ, D.TALK.thiefOff[0], 2);
+      puff(q.x, q.z, 0.2, 6, 0.9, '#ffe25a');
+      snd('no');
+    } else if (e.k === 'hailgot') {
+      const y = hailY(e.c);
+      boom(e.c.x, e.c.z, y, 0.9, 1);
+      bits(e.c.x, e.c.z, y, 12, ['#39404b', '#ff8a3a', '#ffe25a'], 4.5, 0.13);
+      num(e.c.x, e.c.z, y + 0.6, e.t, '#ffe25a');
+      snd('boom');
+      snd('coin');
+    } else if (e.k === 'hailhit') {
+      boom(e.x, e.z, 0.5, 1.6, 1);
+      word(e.x, e.z, 1.8, 'BÉNULT!', '#ff8a5a', 0.5);
+      cam.sh = 0.3;
+      snd('boom');
+      snd('heavy');
+    } else if (e.k === 'phase') {
+      cam.sh = 0.5;
+      say(q, D.TALK.fortPhase[(e.n - 1) % D.TALK.fortPhase.length], 3);
+      for (let i = 0; i < 4; i++) later(i * 0.16, () => boom(q.x + rnd(1.1), q.z + rnd(0.4), 0.6 + Math.random(), 0.9, 1));
+      snd('horn');
+      snd('boom');
+    } else if (e.k === 'frostwave') {
+      // jeges lökéshullám az erődből, és jégcsík minden eltalált toronyig
+      for (let i = 0; i < 3; i++) rings.push({ x: q.x, z: q.z, r: e.r * (1 - i * 0.22), c: ['#ffffff', '#bff0fa', '#7fd0ea'][i], l: 0.7 + i * 0.12, m: 0.7 + i * 0.12 });
+      for (const t of e.l)
+        for (let i = 1; i < 9; i++)
+          pt('flake', q.x + ((t.x - q.x) * i) / 9, q.z + ((t.z - q.z) * i) / 9, 1.3 - i * 0.05, { vx: rnd(0.7), vy: 0.5 + Math.random(), g: 2, l: 0.5 + i * 0.05, s0: 0.17, s1: 0.03, c: i % 2 ? '#fff' : '#bff0fa' });
+      word(q.x, q.z, 2.6, 'FAGYASZT!', '#bff0fa', 0.6);
+      if (!e.big && Math.random() < 0.45) say(q, pickR(D.TALK.fortFrost), 1.8);
+      snd('ice');
+      snd('ice2');
     } else if (e.k === 'crack' || e.k === 'thaw') {
       const t = e.t,
         all = e.k === 'thaw';
@@ -1193,6 +1237,13 @@ function events() {
   }
   B.ev.length = 0;
 }
+// hulló bomba magassága (Ágyútűz)
+const hailY = c => 0.6 + 6.2 * (1 - Math.max(0, c.t) / c.m);
+const hailPic = () => {
+  DR.O('M-7 -26L-17 -40H17L7 -26Z', '#d23a2a', { w: 3.4, x: 3, y: 0 });
+  DR.O('M-15 -10Q-15 -28 0 -28Q15 -28 15 -10Q13 12 0 22Q-13 12 -15 -10Z', '#454c5e', { w: 3.8, x: 5, y: 3, h: 3 });
+  DR.F('M-14 -12H14V-5H-14Z', '#ffc83a');
+};
 const GUNX = {
   sniper: 0.72,
   carb: 0.58,
@@ -1473,6 +1524,16 @@ const putU = (o, c, x, y, f, r) => {
   put(c, 0, 0, q < 0.5 ? !f : f, r);
   g.restore();
 };
+const crownPic = () => {
+  DR.O('M-20 10L-24 -14L-10 -3L0 -20L10 -3L24 -14L20 10Q0 16 -20 10Z', '#ffc83a', { w: 3.6, x: 4, y: 3, h: 2 });
+  for (const x of [-11, 0, 11]) DR.F(DR.E(x, 5, 3), x ? '#4fb4dc' : '#d23a2a');
+};
+const sackPic = () => {
+  DR.O('M-9 -20Q-30 -2 -22 16Q0 27 22 16Q30 -2 9 -20Z', '#b98a4a', { w: 3.6, x: 6, y: 5, h: 3 });
+  DR.O('M-12 -28Q0 -34 12 -28L8 -18H-8Z', '#b98a4a', { w: 3.2, x: 2, y: 2, h: 0 });
+  DR.X('M-9 -19H9', 3, '#6b4422', 3.4);
+  DR.O(DR.E(0, 3, 9), '#ffc83a', { w: 2.6, x: 2, y: 2, h: 0 });
+};
 const SHR = { plane: 1.45, gen: 0.78, yeti: 0.5, buldo2: 0.44, jumbo: 1.6, fort: 1.6, raider: 0.5 },
   BARY = { plane: 1.7, gen: 2.15, jumbo: 2.15, fort: 3, yeti: 1.85, buldo2: 1.75, raider: 2.1 };
 // köd: az ellenség csak a tornyok és a saját emberek közelében látszik rendesen (0: rejtve, 1: látszik)
@@ -1596,8 +1657,26 @@ function drawEnemy(e, dt) {
     g.globalAlpha = 1;
     return;
   }
-  putU(e, c, x + lg * cam.u, yy, f, r);
-  if (e.hit < 0.06) flash(() => putU(e, c, x + lg * cam.u, yy, f, r));
+  if (e.elite) {
+    // vezér: nagyobb figura, arany kör és korona
+    selRing(e.x, e.z, 0.62, '#ffd23a');
+    const big = () => {
+      g.save();
+      g.translate(x, yy);
+      g.scale(1.45, 1.45);
+      putU(e, c, 0, 0, f, r);
+      g.restore();
+    };
+    big();
+    if (e.hit < 0.06) flash(big);
+    put(frameOf('crown', 'drone', crownPic), x, yy - cam.u * (veh ? 1.75 : 2.05) - Math.abs(Math.sin(time * 4)) * cam.u * 0.06);
+  } else {
+    if (e.gold) put(frameOf('sack', 'drone', sackPic), x + (f ? 1 : -1) * cam.u * 0.26, yy - cam.u * 0.34, f, Math.sin(e.s * 5) * 0.12);
+    putU(e, c, x + lg * cam.u, yy, f, r);
+    if (e.hit < 0.06) flash(() => putU(e, c, x + lg * cam.u, yy, f, r));
+  }
+  if (e.gold && !paused && rf(0.35)) pt('coin', e.x + rnd(0.2), e.z, 0.5, { vx: rnd(0.8), vy: 1.6, g: 7, l: 0.5, s0: 0.1, s1: 0.09 });
+  if (B.rushT > 0 && e.mv && !air && !paused && rf(0.2)) puff(e.x - 0.35 * (f ? -1 : 1), e.z, 0.08, 1, 0.42, '#efe6d2', 0.4);
   if (wu !== undefined) {
     g.strokeStyle = INK;
     g.lineWidth = 8;
@@ -2690,6 +2769,17 @@ function weatherDraw() {
         g.fillStyle = q;
         g.fillRect(x - R, y - R, R * 2, R * 2);
       }
+  }
+  for (const c of B.hail || []) {
+    if (c.t < 0) continue;
+    const k = c.t / c.m,
+      w = 0.5 + 0.5 * Math.sin(time * (8 + k * 14)),
+      y = hailY(c);
+    g.globalAlpha = 0.55 + 0.45 * w;
+    selRing(c.x, c.z, 1.75 - k * 0.8, '#ff4a34');
+    g.globalAlpha = 1;
+    put(frameOf('hail', 'drone', hailPic), sx(c.x), sy(c.z, y), 0, Math.sin(time * 7 + c.id) * 0.09, 1, 1.75 + w * 0.12);
+    if (!paused && rf(0.5)) puff(c.x, c.z, y + 0.6, 1, 0.4, '#f3ecd8', 0.4);
   }
   for (const c of B.clouds) {
     const a = Math.min(1, c.t * 2, (9 - c.t) * 2),

@@ -557,7 +557,7 @@
     },
     fort: {
       name: 'Lánctalpas erőd',
-      hp: 2150,
+      hp: 5600,
       spd: 0.29,
       armor: 0.5,
       bounty: 300,
@@ -569,13 +569,27 @@
       face: 'buldo',
       drops: ['merc', 'ski'],
       salvo: 2,
+      // fagyasztó hullám: cd mp-enként n torony befagy sec mp-re, r távolságon belül; phase: ennyi életnél erősítést hív (call), és mindent befagyaszt maga körül
+      frost: { cd: 9, n: 2, sec: 10, r: 8 },
+      phase: [0.7, 0.35],
+      call: [
+        [
+          ['ski', 6],
+          ['yeti', 1]
+        ],
+        [
+          ['shield', 4],
+          ['raider', 3],
+          ['yeti', 1]
+        ]
+      ],
       next: 'buldo2',
-      d: 'Egy vár, amelyik utánad jön. Egyszerre két tornyot is megbénít.',
+      d: 'Egy vár, amelyik utánad jön. Egyszerre két tornyot is megbénít, és jeget fúj a tornyaidra.',
       tip: 'Ha felrobban, Buldó kiszáll belőle. Hagyj a végére egy mesterlövést!'
     },
     buldo2: {
       name: 'Buldó ezredes',
-      hp: 1080,
+      hp: 2000,
       spd: 0.58,
       armor: 0.25,
       bounty: 400,
@@ -777,6 +791,7 @@
         ['wind', 0.12]
       ],
       bonus: [14, 4],
+      sur: { from: 3, ch: 0.4, pool: { gold: 3, thief: 3, help: 2, para: 1, elite: 1 }, elite: ['merc', 'shield'] },
       cash: 280,
       w: 19,
       h: 10.4,
@@ -995,6 +1010,7 @@
       bugs: 0,
       hp: 1.32,
       bonus: [16, 5],
+      sur: { from: 3, ch: 0.45, pool: { thief: 3, gold: 2, help: 2, rush: 2, shell: 2, elite: 2 }, elite: ['shield', 'bike'] },
       cash: 330,
       w: 19,
       h: 10.4,
@@ -1210,6 +1226,7 @@
       bugs: 0,
       hp: 1.06,
       bonus: [18, 6],
+      sur: { from: 3, ch: 0.5, pool: { para: 3, shell: 3, thief: 2, elite: 2, gold: 2, help: 2, rush: 1 }, elite: ['shield', 'mortar'] },
       cash: 390,
       w: 19,
       h: 10.4,
@@ -1428,6 +1445,7 @@
       animal: 'bunny',
       hp: 1.12,
       bonus: [20, 7],
+      sur: { from: 2, ch: 0.5, pool: { para: 3, shell: 3, rush: 2, elite: 2, thief: 2, gold: 2, help: 2 }, elite: ['shield', 'medic'] },
       cash: 430,
       w: 19,
       h: 10.4,
@@ -1653,18 +1671,20 @@
       theme: 'snow',
       tpad: [2, 3],
       need: 5,
-      up: { easy: 2.35, norm: 2.5, hard: 3.3 },
+      up: { easy: 2.35, norm: 2.35, hard: 3.35 },
       lastText: 'Az erőd… elindult?!',
+      lastWx: 'snow', // az utolsó hullámmal ez az időjárás is megérkezik
       animal: 'penguin',
       bugs: 0,
       hp: 1.12,
       bonus: [22, 7],
+      sur: { from: 2, ch: 0.6, pool: { frost: 4, shell: 3, para: 2, rush: 2, elite: 3, thief: 2, gold: 2, help: 2 }, elite: ['shield', 'ski'] },
       cash: 480,
       w: 19,
       h: 10.4,
       text: 'Itt lakik Buldó. Fagyás, jégcsapok és egy jeti, aki rossz szerződést írt alá. Végezzük ki!',
       weather: [
-        ['snow', 0.3],
+        ['snow', 0.45],
         ['wind', 0.12]
       ],
       dlg: { viper: 'v5in', boss: 'v5boss', boss2: 'v5boss2' },
@@ -1836,8 +1856,8 @@
           ['yeti', 1, 1, 8, 0]
         ],
         [
-          ['fort', 1, 1, 5, 1],
-          ['merc', 15, 0.9, 0, 0],
+          ['fort', 1, 1, 5, 0],
+          ['merc', 15, 0.9, 0, 1],
           ['gen', 1, 1, 6, 0],
           ['yeti', 2, 14, 12, 0],
           ['shield', 6, 2, 16, 0],
@@ -1918,6 +1938,10 @@
     jumbo: ['Berta, taposs a gázra!', 'Kérem, kapcsolják be az öveiket!'],
     jumboHurt: ['Berta most dühös lett!'],
     fort: ['Tűz! Mind a két ágyú!', 'Ez az erőd GURUL!'],
+    fortFrost: ['Fagyjatok meg!', 'Nyitva hagytam a hűtőt!', 'Brrr! Ugye milyen friss?'],
+    fortPhase: ['Ide mindenki! Védjétek a váramat!', 'Elég volt! Jöjjön az összes jeti!'],
+    thief: ['Az enyém! Mind az enyém!'],
+    thiefOff: ['Viszlát, balekok!'],
     fortHurt: ['Ezt a falat tavaly meszeltettem!'],
     buldo2Hit: ['Ezt az autómért kaptad!', 'Villáskulcs, a legjobb barátom!'],
     buldo2Win: ['Na, ki a főnök?!'],
@@ -1939,6 +1963,19 @@
   };
   // ---- ERŐSÍTŐKÁRTYÁK ---- (a megadott hullámok előtt 3 közül választhatsz 1-et; hatásuk a sim.js „perk” részében)
   const PERK_WAVES = [3, 6, 9];
+  // ---- MEGLEPETÉSEK ---- véletlen események hullám közben (a pályák „sur” sora mondja meg, hol mi jöhet; a hatásuk a sim.js surprise() részében)
+  // pályánként – from: ettől a hullámtól, ch: esély hullámonként (két üres hullám után biztos), pool: melyik mennyire gyakori, elite: kiből lehet vezér
+  // good: a játékosnak kedvez (zöld felirat); n: hány darab; t: hány mp-ig tart; hp, spd: szorzók
+  const SURP = {
+    thief: { name: 'Aranytolvaj!', d: 'Egy zsák pénzzel rohan. Kapd el, mielőtt kijut!', good: 1, hp: 2.6, spd: 1.35, pay: 45, payW: 9 },
+    gold: { name: 'Aranyláz!', d: '15 mp-ig minden legyőzött ellenség dupla pénzt ér.', good: 1, t: 15 },
+    help: { name: 'Megjött az erősítés!', d: 'Barátaink ejtőernyővel érkeznek segíteni.', good: 1 },
+    para: { name: 'Rajtaütés!', d: 'Ejtőernyősök ereszkednek az út közepére!', n: 3 },
+    elite: { name: 'Vezér érkezik!', d: 'Nagyobb és erősebb a többinél. Ládát hagy maga után.', hp: 5, spd: 0.85, pay: 5 },
+    shell: { name: 'Ágyútűz!', d: 'Koppints a hulló bombákra, mielőtt a tornyaidra esnek!', n: 3, fall: 4.2, off: 7 },
+    rush: { name: 'Roham!', d: 'Az ellenség 10 mp-ig sokkal gyorsabb.', t: 10, spd: 1.4 },
+    frost: { name: 'Fagyhullám!', d: 'Befagytak a tornyaid. Koppints rájuk, és kiolvadnak!', n: 3, t: 12 }
+  };
   const PERKS = {
     gun: { name: 'Friss tölténysor', d: 'Gépágyúk: +20% sebzés', ic: 'over', need: 'gun' },
     rocket: { name: 'Nagyobb durranás', d: 'Rakéták: +25% robbanási sugár', ic: 'clus', need: 'rocket' },
@@ -2436,7 +2473,8 @@
       spd: 0.9,
       fire: 0.75,
       cryo: 1.25,
-      ice: 12
+      ice: 12,
+      iceEvery: 6
     },
     fog: {
       name: 'Köd',
@@ -2946,6 +2984,7 @@
     TALK,
     PERKS,
     PERK_WAVES,
+    SURP,
     HEROES,
     HERO_SKILLS,
     ITEMS,

@@ -71,6 +71,17 @@ function toast(h) {
   clearTimeout(tt);
   tt = setTimeout(() => t.classList.remove('on'), 2300);
 }
+// meglepetés-szalag a csata közepén (data.js, SURP)
+function surBand(k) {
+  const q = D.SURP[k],
+    e = $('#sur');
+  e.innerHTML = `<b>${q.name}</b>${q.d}`;
+  e.classList.remove('on');
+  void e.offsetWidth; // hogy az animáció elölről induljon
+  e.classList.toggle('good', !!q.good);
+  e.classList.add('on');
+  $('#toast').classList.remove('on');
+}
 // számlálók a kitüntetésekhez
 let newMed = null; // csata végén itt gyűlnek az új kitüntetések
 function count(k, n, abs) {
@@ -146,7 +157,7 @@ function rivals() {
   if (el._k !== key) {
     el._k = key;
     el.innerHTML = L.map(
-      e => `<div><img src="${pic[e.E.face || (e.E.hero ? 'viper' : 'buldo')]}" alt=""><b>${e.E.name}</b><u><s></s></u></div>`
+      e => `<div><img src="${pic[e.E.face || (e.E.hero ? 'viper' : 'buldo')]}" alt=""><b>${e.E.name}</b><u><s></s>${(e.E.phase || []).map(p => `<i style="left:${p * 100}%"></i>`).join('')}</u></div>`
     ).join('');
   }
   L.forEach((e, i) => {
@@ -623,6 +634,11 @@ function tap(x, z) {
   for (const c of B.clouds)
     if (Math.hypot(c.x - x, c.z - 3.15 - z) < Math.max(1.1, 34 / cam.u)) {
       B.bolt(c);
+      return;
+    }
+  for (const c of B.hail || [])
+    if (c.t > 0 && Math.min(near(c.x, c.z, hailY(c)), near(c.x, c.z, 0.5)) < Math.max(1.05, 36 / cam.u)) {
+      B.shoot(c);
       return;
     }
   for (const c of B.weeds || [])

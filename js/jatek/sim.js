@@ -78,6 +78,10 @@
       this.wxT = 0;
       this.clouds = [];
       this.weeds = [];
+      this.hail = []; // tornyokra hulló bombák (Ágyútűz)
+      this.sur = null;
+      this.dry = 0; // hány hullám telt el meglepetés nélkül
+      this.goldT = this.rushT = 0;
       this.gim = (level.gim || []).map(q => ({ ...q, cdT: 0, used: 0 }));
       this.oil = [];
       this.wave = 0;
@@ -172,6 +176,7 @@
       )
         this.emit('perk', { opts: this.perkOpts() });
       this.rollWeather();
+      this.rollSur();
       if (this.wave > 1 && this.wave % 2 === 0) this.crateT = this.t + 5 + this.R() * 8;
       return bonus;
     }
@@ -204,7 +209,12 @@
     }
     // ---- időjárás ----
     rollWeather() {
-      if (this.wx || this.wave < 2 || !this.L.weather || this.nowx) return;
+      if (this.nowx) return;
+      if (this.L.lastWx && this.wave === this.L.waves.length) {
+        this.wxNext = { k: this.L.lastWx, t: this.t + 4, dur: 120 };
+        return;
+      }
+      if (this.wx || this.wave < 2 || !this.L.weather) return;
       for (const [k, ch] of this.L.weather)
         if (this.R() < ch) {
           this.wxNext = { k, t: this.t + 5 + this.R() * 5 };
@@ -218,7 +228,7 @@
     }
     weather(dt) {
       if (this.wxNext && this.t > this.wxNext.t) {
-        this.setWeather(this.wxNext.k);
+        this.setWeather(this.wxNext.k, this.wxNext.dur);
         this.wxNext = null;
       }
       const w = this.wx;
@@ -236,7 +246,7 @@
             o = at(p, p.len * (0.3 + this.R() * 0.4), {});
           this.weeds.push({ id: this.id++, x: o.x - 6, z: o.z, t: 0 });
         } else if (w.W.ice && (w.c -= dt) <= 0) {
-          w.c = 8;
+          w.c = w.W.iceEvery || 8;
           this.freeze(w.W.ice);
         }
       }
@@ -253,13 +263,105 @@
       this.clouds = this.clouds.filter(c => !c.got && c.t < 9);
     }
     // hóvihar: egy torony befagy; koppintásokra (3–5) vagy magától kiolvad
-    freeze(sec) {
-      const l = this.tw.filter(t => !t.life && !D.TOWERS[t.k].rear && t.k !== 'tank' && !(t.off > 0) && !(t.warm > this.t)),
+    freeze(sec, x, z, r) {
+      const l = this.tw.filter(
+          t => !t.life && !D.TOWERS[t.k].rear && t.k !== 'tank' && !(t.off > 0) && !(t.warm > this.t) && (r === undefined || dst(t.x, t.z, x, z) < r)
+        ),
         t = l[Math.floor(this.R() * l.length)];
-      if (!t) return;
+      if (!t) return null;
       t.off = sec;
       t.ice = t.ice0 = 3 + Math.floor(this.R() * 3);
       this.emit('iced', { t });
+      return t;
+    }
+    // ---- meglepetések ---- (data.js, SURP)
+    rollSur() {
+      const q = this.L.sur;
+      if (!q || this.sur || this.wave < q.from || (this.wave === this.L.waves.length && !this.L.endless)) return;
+      if (this.dry < 2 && this.R() > q.ch) {
+        this.dry++;
+        return;
+      }
+      this.dry = 0;
+      const ks = Object.keys(q.pool).filter(k => k !== this.surOld);
+      let n = this.R() * ks.reduce((a, k) => a + q.pool[k], 0),
+        k = ks[0];
+      for (const c of ks)
+        if ((n -= q.pool[c]) <= 0) {
+          k = c;
+          break;
+        }
+      this.sur = { k, t: this.t + 5 + this.R() * 7 };
+    }
+    surprise(k) {
+      const Q = D.SURP[k],
+        p = Math.floor(this.R() * this.paths.length);
+      this.surOld = k;
+      let e = null;
+      if (k === 'thief') {
+        e = this.spawn('merc', p, 1);
+        e.gold = 1;
+        e.max = e.hp *= Q.hp;
+        e.fast = Q.spd;
+      }
+      if (k === 'elite') {
+        const l = this.L.sur.elite;
+        e = this.spawn(l[Math.floor(this.R() * l.length)], p, 1);
+        e.elite = 1;
+        e.off = 0;
+        e.max = e.hp *= Q.hp;
+        e.fast = Q.spd;
+      }
+      if (k === 'gold') this.goldT = Q.t;
+      if (k === 'rush') this.rushT = Q.t;
+      if (k === 'para') {
+        const n = Math.min(8, Q.n + Math.floor(this.wave / 3)),
+          ds = this.R();
+        for (let i = 0; i < n; i++) this.queue.push({ t: this.t + 0.6 + i * 0.45, k: 'para', p: 'd' + p, i, ds });
+        this.queue.sort((a, b) => a.t - b.t);
+      }
+      if (k === 'help') {
+        // a legelöl járó ellenség elé érkeznek
+        const f = this.en.filter(o => o.E.kind !== 'air' && o.s > 3 && o.p !== 'rw').sort((a, b) => b.s / this.paths[b.p].len - a.s / this.paths[a.p].len)[0],
+          P = this.paths[f ? f.p : p],
+          o = at(P, f ? Math.min(P.len * 0.9, f.s + 2.5) : P.len * 0.6, {});
+        this.squad(o.x, o.z);
+        for (const c in this.cd) this.cd[c] *= 0.5;
+      }
+      if (k === 'shell') {
+        const l = this.tw.filter(t => !t.life && !(t.off > 0));
+        for (let i = 0; i < Q.n + (this.wave > 8 ? 1 : 0) && l.length; i++) {
+          const t = l.splice(Math.floor(this.R() * l.length), 1)[0];
+          this.hail.push({ id: this.id++, tw: t, x: t.x, z: t.z, t: -i * 0.7, m: Q.fall });
+        }
+      }
+      if (k === 'frost') for (let i = 0; i < Q.n; i++) this.freeze(Q.t);
+      this.emit('sur', { s: k, e });
+    }
+    // hulló bomba lelövése koppintással
+    shoot(c) {
+      if (c.got) return;
+      c.got = 1;
+      const n = 6 + this.wave;
+      this.cash += n;
+      this.emit('hailgot', { c, t: '+' + n + ' pénz' });
+    }
+    surStep(dt) {
+      if (this.sur && this.t > this.sur.t) {
+        const k = this.sur.k;
+        this.sur = null;
+        this.surprise(k);
+      }
+      if (this.goldT > 0) this.goldT -= dt;
+      if (this.rushT > 0) this.rushT -= dt;
+      if (this.hail.length)
+        this.hail = this.hail.filter(c => {
+          if (c.got) return false;
+          if ((c.t += dt) < c.m) return true;
+          if (this.tw.includes(c.tw)) c.tw.off = Math.max(c.tw.off || 0, D.SURP.shell.off);
+          this.emit('hailhit', { x: c.x, z: c.z });
+          return false;
+        });
     }
     thaw(t) {
       if (!(t.ice > 0)) return 0;
@@ -868,11 +970,25 @@
         this.emit('wind', { d: h, e });
       }
     }
+    // ejtőernyős osztag (parancsra vagy váratlan erősítésként)
+    squad(x, z) {
+      const sl = this.hs.squad || 0;
+      for (let i = 0; i < (sl > 1 ? 3 : 2); i++) {
+        const m = this.mk('squad', x + [-0.4, 0.4, 0][i], z + [-0.25, 0.25, 0.5][i], {
+          hp: (55 + 9 * this.lo.hero.lvl) * (sl ? 1.3 : 1) * (this.lo.squad || 1),
+          dmg: 6 + this.lo.hero.lvl * 0.6,
+          rate: 0.95,
+          range: 2
+        });
+        m.life = 20;
+        m.drop = 0.45 + i * 0.1;
+        m.nade = sl > 2 ? 2 + i : 0;
+      }
+    }
     cmd(c, x, z) {
       if (!(c in this.cd) || this.cd[c] > 0 || this.over) return false;
       this.cd[c] = D.CMDS[c].cd * this.cdf;
-      const al = this.hs.air || 0,
-        sl = this.hs.squad || 0;
+      const al = this.hs.air || 0;
       if (c === 'air') {
         const n = this.near(x, z),
           a = n.d < 3 ? n.a : 0;
@@ -889,18 +1005,7 @@
           });
         this.emit('jet', { x, z, a, n: nb });
       }
-      if (c === 'squad')
-        for (let i = 0; i < (sl > 1 ? 3 : 2); i++) {
-          const m = this.mk('squad', x + [-0.4, 0.4, 0][i], z + [-0.25, 0.25, 0.5][i], {
-            hp: (55 + 9 * this.lo.hero.lvl) * (sl ? 1.3 : 1) * (this.lo.squad || 1),
-            dmg: 6 + this.lo.hero.lvl * 0.6,
-            rate: 0.95,
-            range: 2
-          });
-          m.life = 20;
-          m.drop = 0.45 + i * 0.1;
-          m.nade = sl > 2 ? 2 + i : 0;
-        }
+      if (c === 'squad') this.squad(x, z);
       if (c === 'drop') {
         const h = this.hero,
           a = this.R() * 6.283,
@@ -959,7 +1064,15 @@
       }
       if (e.hp <= 0) {
         if (e.duel) this.duels.w++;
-        e.pay = Math.round(e.E.bounty * (this.pk.bounty ? 1.2 : 1));
+        const Q = D.SURP;
+        e.pay = Math.round(
+          (e.gold ? Q.thief.pay + Q.thief.payW * this.wave : e.E.bounty * (e.elite ? Q.elite.pay : 1)) * (this.pk.bounty ? 1.2 : 1) * (this.goldT > 0 ? 2 : 1)
+        );
+        if (e.elite) {
+          const c = { x: e.x, z: e.z, t: 0, got: 0 };
+          this.crates.push(c);
+          this.emit('drop', { c });
+        }
         this.cash += e.pay;
         this.kills++;
         this.emit('die', { e });
@@ -1016,6 +1129,7 @@
       }
       if (this.carts.length) this.cartStep(dt);
       this.weather(dt);
+      this.surStep(dt);
       for (const q of this.gim) if (q.cdT > 0) q.cdT -= dt;
       this.bombs = this.bombs.filter(b => {
         if (b.t > this.t) return true;
@@ -2030,6 +2144,7 @@
             if (foe.hp <= 0 && !this.lucky(foe)) this.fall(foe);
           }
         }
+        if (E.frost) this.bossIce(e, dt);
         if (E.boss && !E.hero) {
           e.bt = (e.bt === undefined ? 5 : e.bt) - dt;
           if (e.bt <= 0) {
@@ -2059,6 +2174,8 @@
           (1 - e.slow) *
           (E.kind === 'inf' && !E.hero && V && dst(V.x, V.z, e.x, e.z) < 3.4 ? 1 + D.DUEL.aura : 1) *
           (E.rage && e.hp < e.max * 0.5 ? E.rage : 1) *
+          (e.fast || 1) *
+          (this.rushT > 0 && !E.boss ? D.SURP.rush.spd : 1) *
           (e.p === 'rw' ? 0.45 + (1.6 * e.s) / this.paths.rw.len : 1) *
           dt;
         this.pos(e);
@@ -2069,11 +2186,39 @@
           }
         } else if (e.s >= this.paths[e.p].len - 2.6) {
           e.gone = 1;
-          this.lives = Math.max(0, this.lives - E.lives);
-          this.emit('leak', { e });
+          if (e.gold) this.emit('thiefoff', { e });
+          else {
+            this.lives = Math.max(0, this.lives - E.lives);
+            this.emit('leak', { e });
+          }
         }
       }
       this.en = this.en.filter(e => e.hp > 0 && !e.gone);
+    }
+    // a lánctalpas erőd fagyasztó hulláma, és az erősítés, amit adott életerőnél hív
+    bossIce(e, dt) {
+      const F = e.E.frost;
+      e.ph = e.ph || 0;
+      if (e.ph < e.E.phase.length && e.hp < e.max * e.E.phase[e.ph]) {
+        let i = 0;
+        for (const [k, n] of e.E.call[e.ph]) for (let j = 0; j < n; j++) this.queue.push({ t: this.t + 0.8 + i++ * 0.5, k, p: j % this.paths.length, i: j });
+        this.queue.sort((a, b) => a.t - b.t);
+        e.ph++;
+        e.ft = 0;
+        e.big2 = 1;
+        this.emit('phase', { e, n: e.ph });
+      }
+      e.ft = (e.ft === undefined ? 6 : e.ft) - dt;
+      if (e.ft > 0) return;
+      e.ft = F.cd;
+      const l = [];
+      for (let i = 0; i < F.n * (e.big2 ? 2 : 1); i++) {
+        const t = this.freeze(F.sec, e.x, e.z, F.r);
+        if (t) l.push(t);
+      }
+      if (l.length) this.emit('frostwave', { e, l, r: F.r, big: e.big2 });
+      else e.ft = 2; // nincs a közelben torony: hamar újra próbálja
+      e.big2 = 0;
     }
     lucky(d) {
       if (d !== this.hero || !this.save1) return false;

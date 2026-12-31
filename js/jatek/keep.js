@@ -351,7 +351,7 @@ function refillPage() {
 // ---- félbemaradt csata ----
 // Két rétegben tárolja az állást: a hullám eleje (egyszerű adatok, frissült játékkal is betölthető) és mellette a csata pontos pillanata.
 // A pontos kép pár másodpercenként és az oldal elhagyásakor készül; újratöltés után magától oda tér vissza a játék.
-const SNAPV = 2, // növeld, ha a sim.js csatájának felépítése változik: a régi pontos képek helyett a hullám eleje töltődik be
+const SNAPV = 3, // növeld, ha a sim.js csatájának felépítése változik: a régi pontos képek helyett a hullám eleje töltődik be
   SNAPT = 5000,
   AUTOT = 30 * 60e3; // ennél régebbi csatába nem dob vissza magától, csak a térképen kérdez rá
 let bkBase = null, // a mostani hullám eleje

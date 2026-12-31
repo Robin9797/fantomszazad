@@ -1,5 +1,15 @@
 # Változások
 
+## 2026. december 31. – ötödik változat
+
+**Új**
+- Meglepetések minden pályán, véletlenszerűen: aranytolvaj, aranyláz, váratlan erősítés, ejtőernyős rajtaütés, koronás vezér, ágyútűz, roham és fagyhullám.
+- Ágyútűznél a hulló bombákat koppintással le lehet lőni.
+- A Lánctalpas erőd a felső úton jön, hóvihart hoz, tornyokat fagyaszt be, és kétszer is erősítést hív.
+
+**Egyensúly**
+- Az utolsó pálya nehezebb: az erődnek két és félszer annyi élete van, és Buldó is többet bír.
+
 ## 2026. december 31. – negyedik változat
 
 **Új**
