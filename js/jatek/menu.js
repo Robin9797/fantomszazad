@@ -197,6 +197,8 @@ function pics() {
   applyHero();
   const sc = {
       plane: [0.8, 152, 208],
+      cargo: [0.8, 152, 186],
+      comm: G2.on ? [2.0, 134, 264] : [2.4, 134, 264],
       gen: [1.4, 145, 244],
       raider: [1.8, 152, 158],
       jumbo: [0.74, 150, 236],
@@ -322,6 +324,17 @@ function menu(sel0) {
   if (sel0) battleDrop();
   home();
   if (!sel0) battleAsk();
+  if (s.rearMsg && $('#modal').hidden) {
+    const q = s.rearMsg;
+    modal(
+      `<h2>Új rend a táborban</h2><p>A Hátsó tábor nevű torony megszűnt. Helyette a bázison felépült a <b class="y">Készenléti sátor</b>: innen minden csatában maguktól indulnak katonák.</p><p>Amit a toronyra költöttél, visszakaptad${q.money ? `: ${q.money} zsold` : ''}${q.steel ? `, ${q.steel} acél` : ''}. ${q.cards} kártyája az Aknarakóhoz került.</p><div class="row"><button class="big" id="m1">Rendben</button></div>`
+    );
+    $('#m1').onclick = () => {
+      delete s.rearMsg;
+      save();
+      unmodal();
+    };
+  }
   TR.ask();
   if (sel0 && D.LEVELS.some(L => L.id === sel0 + 1) && s.stars[sel0] && !s.stars[sel0 + 1])
     toast('<b>Új pálya nyílt meg!</b>' + D.LEVELS.find(L => L.id === sel0 + 1).name);
@@ -352,6 +365,16 @@ function home() {
     Object.values(D.HEROES[s.hero] ? { weapon: D.HEROES[s.hero].w, armor: 'a_base', head: 'h_base', ...me().eq } : {}).some(canItem)
   );
   $('#d-med').hidden = !D.MEDALS.some(medalReady);
+  {
+    const n = D.starSum(s),
+      q = D.roadNext(s);
+    $('#road').innerHTML = `${ic('star', 24)}<b>${n}</b><small>Csillagút</small>${q && n >= q.n ? '<i class="dot"></i>' : ''}`;
+    $('#road').hidden = !n;
+    $('#road').onclick = () => {
+      snd('ui');
+      road();
+    };
+  }
   $('#nodes').innerHTML =
     `<button class="node tr ${s.trn === 1 ? 'done' : ''}" data-tr><span>${ic('flag', 24)}</span><em>Kiképzés</em></button>` +
     D.WORLD.map((w, i) => {
@@ -628,10 +651,9 @@ function statRows(k, tier, l, mod, l2, mod2) {
       n = nm,
       d = dir,
       mx = TMAX[q];
-    if (q === 'range' && k === 'rear') return null;
     if (q === 'hp' && k === 'tank') mx = 2200;
     if (q === 'rate') {
-      if (k === 'rear' || k === 'mine') n = k === 'rear' ? 'Új katona' : 'Új akna';
+      if (k === 'mine') n = 'Új akna';
       if (k === 'gun' || k === 'dock') {
         v = 1 / v;
         w = 1 / w;
@@ -648,7 +670,6 @@ function statRows(k, tier, l, mod, l2, mod2) {
       n = k === 'flame' || k === 'sat' ? 'Sebzés/mp' : 'Sebzés';
       mx = {
         tank: 80,
-        rear: 45,
         mine: 400,
         bar: 60,
         gun: 45,
@@ -718,7 +739,7 @@ function towers() {
   };
   const body =
     tTab === 'st'
-      ? `${own && !mx ? `<small class="hint">Most <b class="y">${l}. szint</b> <em class="g">→ ${l + 1}. szint</em>${aUp ? ' · ' + again(noUp) : ''}</small>` : ''}${statTable(tSel, tTier - 1, l, mod, own && !mx ? l + 1 : l)}<div class="mks">${Object.keys(
+      ? `<div class="pcn"><i class="p"><b>Erős</b> ${X.pro}</i><i class="c"><b>Gyenge</b> ${X.con}</i></div>${own && !mx ? `<small class="hint">Most <b class="y">${l}. szint</b> <em class="g">→ ${l + 1}. szint</em>${aUp ? ' · ' + again(noUp) : ''}</small>` : ''}${statTable(tSel, tTier - 1, l, mod, own && !mx ? l + 1 : l)}<div class="mks">${Object.keys(
           D.CARD.marks
         )
           .map(q => `<i class="${l >= +q ? 'ok' : aUp && +q === l + 1 ? 'ok arm' : ''}">${q}. szint: ${D.CARD.marks[q].t}</i>`)
@@ -738,13 +759,13 @@ function towers() {
                   has = (t.mods || []).includes(k);
                 if (M.works > s.base.works)
                   return `<button data-md="${k}" class="poor"><b>${M.name}</b><small>${M.d}</small><i>${ic('lock', 14)}Műhely ${M.works}. szint</i></button>`;
-                return `<button data-md="${k}" class="${mod === k ? 'on' : ''} ${aMd === k ? (noMd(k) ? 'arm poor' : 'arm') : ''}"><b>${M.name}</b><small>${['bar', 'tank', 'rear'].includes(tSel) && k === 'nehez' ? '+15% sebzés és életerő' : M.d}</small>${has ? (mod === k ? '<i>Beépítve</i>' : '<i>Csere</i>') : `<i>${ic('steel', 16)}${mSteel(k)}</i>`}</button>`;
+                return `<button data-md="${k}" class="${mod === k ? 'on' : ''} ${aMd === k ? (noMd(k) ? 'arm poor' : 'arm') : ''}"><b>${M.name}</b><small>${['bar', 'tank'].includes(tSel) && k === 'nehez' ? '+15% sebzés és életerő' : M.d}</small>${has ? (mod === k ? '<i>Beépítve</i>' : '<i>Csere</i>') : `<i>${ic('steel', 16)}${mSteel(k)}</i>`}</button>`;
               })
               .join('')}</div><b class="sec">Festés</b><div class="pts">${Object.keys(D.PAINTS)
               .map(k => {
                 const P = D.PAINTS[k],
-                  has = !P.money || (t.pts || []).includes(k);
-                return `<button data-pt="${k}" class="${(t.p || 'alap') === k ? 'on' : ''} ${aPt === k ? (noPt(k) ? 'arm poor' : 'arm') : ''}" aria-label="${P.name}"><i style="background:${P.col || 'linear-gradient(135deg,#7f9b35 50%,#8d98a3 50%)'}"></i><small>${has ? P.name : ic('money', 14) + P.money}</small></button>`;
+                  has = P.star ? (s.road || 0) >= P.star : !P.money || (t.pts || []).includes(k);
+                return `<button data-pt="${k}" class="${(t.p || 'alap') === k ? 'on' : ''} ${P.star && !has ? 'poor' : ''} ${aPt === k ? (noPt(k) ? 'arm poor' : 'arm') : ''}" aria-label="${P.name}"><i style="background:${P.col || 'linear-gradient(135deg,#7f9b35 50%,#8d98a3 50%)'}"></i><small>${has ? P.name : P.star ? ic('star', 14) + P.star : ic('money', 14) + P.money}</small></button>`;
               })
               .join('')}</div>`;
   panel(
@@ -857,7 +878,10 @@ function towers() {
             save();
             keep(towers);
           };
-        if (!P.money || t.pts.includes(k)) {
+        if (P.star && (s.road || 0) < P.star) {
+          snd('no');
+          toast(`<b>${P.name} festés</b>A Csillagút ${P.star} csillagos jutalma. Minden toronyra feltehető.`);
+        } else if (!P.money || t.pts.includes(k)) {
           armK = '';
           snd('ui');
           put();
@@ -1114,6 +1138,50 @@ function medals() {
       }
     }
   );
+}
+// Csillagút: a pályákon gyűjtött csillagokért sorban járó jutalmak
+const roadPic = q =>
+  q.item
+    ? [ip(q.item), D.ITEMS[q.item].name, D.ITEMS[q.item].rar]
+    : q.card
+      ? [tp(q.card[0], 1), `${q.card[1]} ${D.TOWERS[q.card[0]].name}-kártya`, D.TOWERS[q.card[0]].rar]
+      : q.paint
+        ? [tp('gun', 4, D.PAINTS[q.paint].col), `${D.PAINTS[q.paint].name} festés minden toronyra`, 'e']
+        : q.weak
+          ? ['', `${q.weak}–${q.weak} kártya a két leggyengébb tornyodnak`, 'r']
+          : ['', '', 'c'];
+function road() {
+  const n = D.starSum(s),
+    nx = D.roadNext(s),
+    max = D.ROAD[D.ROAD.length - 1].n;
+  panel(
+    'road',
+    'Csillagút',
+    `<div class="rdh"><div class="rdn">${ic('star', 34)}<b>${n}</b><small>/${max}</small></div><p>Pályánként 9 csillag jár: Könnyűn 3, Normálon 6, Nehézen 9. A nehezebb fokozat a könnyebbet is beszámítja.</p><div class="rdl">${D.LEVELS.map(L => `<span>${L.id}. ${L.name} <b class="${D.starPts(s, L) === 9 ? 'y' : ''}">${D.starPts(s, L)}/9</b></span>`).join('')}</div></div>
+    <div class="rdt" data-scrollx>${D.ROAD.map(q => {
+      const got = (s.road || 0) >= q.n,
+        rdy = !got && n >= q.n,
+        now = rdy && nx === q,
+        [src, t, rar] = roadPic(q),
+        pay = `${q.money ? ic('money', 18) + q.money : ''} ${q.steel ? ic('steel', 18) + q.steel : ''}`;
+      return `<div class="rd q-${rar} ${got ? 'got' : rdy ? 'rdy' : ''}"><em>${ic('star', 18)}${q.n}</em><span class="rdi">${src ? `<img src="${src}" alt="">` : q.weak ? ic('card', 54) : ic('money', 54)}</span><b>${t || pay}</b>${t && q.money ? `<small>${pay}</small>` : ''}${got ? `<u>${ic('ok', 18)} Átvéve</u>` : now ? '<button class="big" data-take>Átveszem</button>' : `<u>${rdy ? 'Vár rád' : `még ${q.n - n}`}</u>`}</div>`;
+    }).join('')}</div>`,
+    {
+      take: () => {
+        const r = D.roadTake(s);
+        if (!r) return;
+        noteNew(r);
+        save();
+        snd('win');
+        keep(road);
+        modal(`<h2>Csillagút: ${s.road} csillag</h2>${lootRow(r)}<div class="row"><button class="big" id="m1">Rendben</button></div>`, 'wide');
+        $('#m1').onclick = unmodal;
+        party(0);
+      }
+    }
+  );
+  const e = $('#panel .rd.rdy') || $('#panel .rd:not(.got)');
+  if (e) $('#panel .rdt').scrollLeft = Math.max(0, e.offsetLeft - 120);
 }
 // beállítások
 function settings() {

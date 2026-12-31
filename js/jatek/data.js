@@ -21,6 +21,8 @@
     }
   };
   // ---- TORNYOK ---- (4 fokozat: a tömbök 1., 2., 3., 4. eleme)
+  // pro, con: miben nagyon jó és miben nagyon gyenge; vs: ennyiszeres a sebzése a célpont fajtája szerint
+  // (inf gyalogos, veh jármű, air repülő, boss főellenség: ez a fajtája helyett számít); ami hiányzik, az 1
   const TOWERS = {
     bar: {
       name: 'Laktanya',
@@ -31,7 +33,9 @@
       hp: [85, 125, 180, 250],
       dmg: [8, 13, 20, 30],
       respawn: 7.5,
-      range: [3.6, 3.6, 3.8, 4],
+      range: [4.3, 4.4, 4.6, 4.9],
+      pro: 'megállítja a gyalogosokat',
+      con: 'járművet és repülőt átenged',
       names: ['Őrposzt', 'Laktanya', 'Erőd', 'Kommandós bázis'],
       skills: ['gren', 'med']
     },
@@ -45,6 +49,9 @@
       rate: [0.24, 0.21, 0.18, 0.15],
       range: [4.4, 4.7, 5, 5.4],
       pierce: 0,
+      pro: 'repülők és gyors ellenfelek',
+      con: 'páncélosok',
+      vs: { air: 2.4, veh: 0.7, boss: 0.8 },
       names: ['Géppuskafészek', 'Gépágyú', 'Ikerágyú', 'Vihar gépágyú'],
       skills: ['ap', 'over']
     },
@@ -59,6 +66,9 @@
       range: [5.4, 5.8, 6.2, 6.8],
       splash: [1.25, 1.4, 1.55, 1.75],
       pierce: 0.75,
+      pro: 'járművek és csoportok',
+      con: 'repülőt alig sebez, lassú',
+      vs: { veh: 1.4, air: 0.35, boss: 1.1 },
       names: ['Rakétavető', 'Ikervető', 'Sorozatvető', 'Villám üteg'],
       skills: ['fire', 'clus']
     },
@@ -68,9 +78,11 @@
       card: 'Radar-kártya',
       role: 'Bemér: a célpont többet sebződik és lassul',
       cost: [85, 90, 120, 170],
-      mark: [0.18, 0.26, 0.34, 0.42],
+      mark: [0.22, 0.31, 0.4, 0.5],
       slow: [0.2, 0.25, 0.3, 0.36],
       range: [6.6, 7.2, 7.8, 8.6],
+      pro: 'minden más tornyot erősít',
+      con: 'maga egyáltalán nem sebez',
       names: ['Megfigyelő', 'Radarállomás', 'Zavaróállomás', 'Vezérlőközpont'],
       skills: ['emp', 'arty']
     },
@@ -85,6 +97,9 @@
       range: [6.8, 7.4, 8, 9],
       drones: [2, 2, 3, 3],
       pierce: 0.25,
+      pro: 'óriási távolság, repülők',
+      con: 'páncélosok',
+      vs: { air: 2.1, veh: 0.65, boss: 0.7 },
       names: ['Drónállás', 'Dróndokk', 'Drónraj', 'Darázsfészek'],
       skills: ['more', 'bomb']
     },
@@ -92,14 +107,18 @@
       name: 'Lángszóró',
       rar: 'r',
       card: 'Lángszóró-kártya',
-      role: 'Rövid távon mindenkit felperzsel, aki a lángba lép',
+      role: 'Mindenkit felperzsel, aki a lángba lép, és égve hagyja az utat',
       cost: [95, 110, 150, 215],
       dmg: [15, 25, 39, 58],
       tick: 0.12,
-      range: [2.9, 3.1, 3.3, 3.6],
+      range: [3.8, 4, 4.3, 4.7],
       arc: 0.5,
       pierce: 0.55,
       burn: [6, 10, 16, 24],
+      pro: 'gyalogos tömeg',
+      con: 'repülőt nem ér el, a járműnek alig árt',
+      vs: { inf: 1.35, veh: 0.3, boss: 0.3 },
+      trail: { every: 1.5, l: 2.6, r: 0.8, k: 0.9 }, // az úton maradó láng: ennyi mp-enként, ennyi ideig, ekkora, az égés ennyiszerese
       names: ['Lángszóró', 'Tűzokádó', 'Sárkányfészek', 'Pokolkapu'],
       skills: ['napalm', 'melt']
     },
@@ -107,16 +126,19 @@
       name: 'Fagyágyú',
       rar: 'r',
       card: 'Fagyágyú-kártya',
-      role: 'Jeges lövedéke területen lassít, néha megfagyaszt',
+      role: 'Jeges lövedéke csoportokat lassít, minden harmadik megfagyaszt',
       cost: [90, 105, 140, 200],
-      dmg: [12, 20, 32, 48],
+      dmg: [6, 10, 15, 22],
       rate: [1.9, 1.75, 1.6, 1.45],
-      range: [4.6, 4.9, 5.2, 5.6],
-      splash: [1.2, 1.3, 1.4, 1.55],
+      range: [5.2, 5.5, 5.9, 6.4],
+      splash: [1.45, 1.55, 1.7, 1.85],
       pierce: 0.4,
-      slow: [0.35, 0.4, 0.45, 0.52],
+      slow: [0.42, 0.47, 0.53, 0.6],
       chill: 2.2,
-      freeze: 0.9,
+      freeze: 1.1,
+      every: 3, // minden ennyiedik lövés meg is fagyaszt,
+      pro: 'egész csoportokat lelassít',
+      con: 'keveset sebez, a főellenség és a jeti állja',
       names: ['Fagyágyú', 'Jégvető', 'Gleccser', 'Abszolút nulla'],
       skills: ['deep', 'shatter']
     },
@@ -128,28 +150,15 @@
       cost: [85, 95, 130, 185],
       dmg: [48, 80, 125, 185],
       rate: [4.4, 4, 3.6, 3.1],
-      range: [3.6, 3.9, 4.2, 4.6],
+      range: [4.3, 4.6, 5, 5.5],
       splash: [1.05, 1.15, 1.25, 1.4],
       cap: [4, 5, 6, 8],
       pierce: 0.5,
+      pro: 'járművek és tömött sorok',
+      con: 'repülőnek semmit sem árt',
+      vs: { veh: 1.4 },
       names: ['Aknarakó', 'Aknavető', 'Aknaszóró', 'Halálmező'],
       skills: ['jump', 'emine']
-    },
-    // rear: 1 → csak az út második feléhez építhető; cap: ennyi katonája lehet kint egyszerre; rate: ennyi mp-enként küld egyet
-    rear: {
-      name: 'Hátsó tábor',
-      rar: 'r',
-      card: 'Tábor-kártya',
-      role: 'Csak hátra építhető; katonákat küld végig az úton',
-      rear: 1,
-      cost: [105, 115, 155, 215],
-      hp: [42, 62, 90, 130],
-      dmg: [5, 8, 12, 17],
-      rate: [7, 6.4, 5.8, 5.2],
-      cap: [3, 4, 5, 6],
-      range: [2, 2, 2, 2],
-      names: ['Toborzósátor', 'Hátsó tábor', 'Tábori kórház', 'Tartalékos ezred'],
-      skills: ['twos', 'vet']
     },
     // blk: ennyi ellenséget tart fel egyszerre (járművet is)
     tank: {
@@ -158,14 +167,16 @@
       card: 'Tank-kártya',
       role: 'Az útra áll, és egyszerre több ellenséget is feltart',
       cost: [140, 150, 205, 285],
-      hp: [235, 365, 555, 845],
-      dmg: [12, 19, 28, 42],
+      hp: [300, 460, 700, 1060],
+      dmg: [16, 25, 36, 55],
       rate: [1.7, 1.6, 1.5, 1.4],
       splash: [1, 1.1, 1.2, 1.4],
-      blk: [2, 2, 3, 3],
-      respawn: 16,
-      range: [3.6, 3.8, 4, 4.3],
+      blk: [3, 3, 4, 5],
+      respawn: 11,
+      range: [5, 5.3, 5.6, 6],
       pierce: 0.4,
+      pro: 'járművet is megállít',
+      con: 'repülőt és főellenséget nem tart fel',
       names: ['Kis tank', 'Közepes tank', 'Nehéz tank', 'Óriástank'],
       skills: ['plate', 'salvo']
     },
@@ -180,6 +191,9 @@
       range: [4.3, 4.6, 4.9, 5.3],
       chain: [3, 4, 5, 6],
       pierce: 0.55,
+      pro: 'sok ellenség egyszerre, repülők is',
+      con: 'egyetlen nagy célponton gyenge',
+      vs: { boss: 0.45, air: 1.2 },
       names: ['Szikrakeltő', 'Tesla-torony', 'Villámfa', 'Viharmag'],
       skills: ['storm', 'keep']
     },
@@ -193,6 +207,9 @@
       rate: [3.6, 3.4, 3.2, 2.9],
       range: [8.6, 9.2, 9.9, 10.8],
       pierce: 0.9,
+      pro: 'páncélosok és főellenségek',
+      con: 'gyors gyalogosokra pazarlás',
+      vs: { veh: 1.05, boss: 1.4, inf: 0.5, air: 0.7 },
       names: ['Sínágyú', 'Mágneságyú', 'Áttörő', 'Végső érv'],
       skills: ['dbl', 'tag']
     },
@@ -208,6 +225,9 @@
       beam: [2.4, 2.6, 2.8, 3.2],
       splash: [0.85, 0.9, 0.95, 1.05],
       pierce: 0.7,
+      pro: 'nagy erő bárhol a pályán',
+      con: 'a repülők kisiklanak alóla, lassan tölt',
+      vs: { air: 0.35 },
       names: ['Célkereszt', 'Műholdlézer', 'Égi ítélet', 'Napkitörés'],
       skills: ['twin', 'scorch']
     }
@@ -218,8 +238,6 @@
     med: { name: 'Elsősegély', cost: 120, d: 'Gyorsabban gyógyulnak és térnek vissza.' },
     plate: { name: 'Rátétpáncél', cost: 170, d: 'A tank 40%-kal kevesebb sebzést kap.' },
     salvo: { name: 'Repeszgránát', cost: 190, d: '8 mp-enként nagyot robbant maga körül, és el is kábít.' },
-    twos: { name: 'Kettesével', cost: 190, d: 'Egyszerre két katonát küld.' },
-    vet: { name: 'Veteránok', cost: 160, d: 'A katonái +40% életerővel és sebzéssel indulnak.' },
     jump: { name: 'Ugróakna', cost: 160, d: 'Az aknák 50%-kal nagyobb területen robbannak.' },
     emine: { name: 'Bénító akna', cost: 170, d: 'A robbanás 1,5 mp-re megállít mindenkit.' },
     ap: { name: 'Volfrámlövedék', cost: 150, d: 'A páncél felét átüti.' },
@@ -258,7 +276,9 @@
     ejkek: { name: 'Éjkék', col: '#3f6a9a', money: 120 },
     voros: { name: 'Vörös', col: '#b8443a', money: 120 },
     lila: { name: 'Lila', col: '#7a4fa0', money: 160 },
-    arany: { name: 'Arany', col: '#e8b02e', money: 400 }
+    arany: { name: 'Arany', col: '#e8b02e', money: 400 },
+    csillag: { name: 'Csillagfény', col: '#2f8fe0', money: 0, star: 15 }, // star: ennyi csillagnál nyílik meg a Csillagúton
+    legenda: { name: 'Legenda', col: '#2b2f45', money: 0, star: 36 }
   };
   // ---- PARANCSOK ----
   const CMDS = {
@@ -484,7 +504,7 @@
     },
     plane: {
       name: 'Szállítógép',
-      hp: 560,
+      hp: 360,
       spd: 1.4,
       armor: 0.15,
       bounty: 48,
@@ -492,8 +512,34 @@
       lives: 0,
       kind: 'veh',
       r: 1.2,
-      d: 'A kifutón gyorsul. Ha felszáll, öt ejtőernyőst dob az út közepére.',
+      d: 'A kifutón gyorsul. Ha felszáll, onnantól minden hullámban visszajön, egyre erősebb csapattal.',
       tip: 'Építs a kifutó mellé, vagy állítsd meg az irányítótoronnyal!'
+    },
+    cargo: {
+      name: 'Visszatérő gép',
+      hp: 400,
+      spd: 1.9,
+      armor: 0.1,
+      bounty: 40,
+      dmg: 0,
+      lives: 0,
+      kind: 'air',
+      r: 1.1,
+      d: 'Felszállt, és most már a levegőből szórja a katonákat. Az utolsó hullámban elitet dob.',
+      tip: 'Gépágyúval és drónokkal a levegőben is lelőheted, és akkor többé nem jön vissza.'
+    },
+    comm: {
+      name: 'Elit ejtőernyős',
+      hp: 620,
+      spd: 0.95,
+      armor: 0.35,
+      bounty: 16,
+      dmg: 16,
+      lives: 3,
+      kind: 'inf',
+      r: 0.36,
+      d: 'Buldó legjobbjai. Gépből ugranak, és alig fog rajtuk a golyó.',
+      tip: 'Ne várd meg őket: lődd le a gépet, mielőtt ideér!'
     },
     ski: {
       name: 'Síző zsoldos',
@@ -1004,7 +1050,7 @@
       tpad: [1, 2],
       lastText: 'Vipera a levegőből támad!',
       need: 2,
-      up: { easy: 1.2, norm: 1.38, hard: 1.65 },
+      up: { easy: 1.25, norm: 1.5, hard: 1.8 },
       weather: [['sand', 0.4]],
       animal: 'camel',
       bugs: 0,
@@ -1074,7 +1120,7 @@
         ['cryo', 2, 4, 0.6],
         ['dock', 2, 4, 0.55],
         ['rail', 1, 2, 0.16],
-        ['rear', 1, 3, 0.5],
+        ['flame', 1, 3, 0.4],
         ['tank', 1, 2, 0.2],
         ['tesla', 1, 2, 0.12]
       ],
@@ -1220,7 +1266,7 @@
       theme: 'ruin',
       tpad: [1, 2],
       need: 3,
-      up: { easy: 1.12, norm: 1.25, hard: 1.5 },
+      up: { easy: 1.3, norm: 1.55, hard: 1.85 },
       lastText: 'Csörömpöl valami nagy…',
       animal: 'cat',
       bugs: 0,
@@ -1296,12 +1342,12 @@
         ['cryo', 2, 5, 0.6],
         ['rail', 1, 3, 0.25],
         ['mine', 2, 4, 0.5],
-        ['rear', 2, 4, 0.5],
+        ['dock', 2, 4, 0.5],
         ['tank', 2, 3, 0.35],
         ['tesla', 2, 3, 0.25],
         ['sat', 1, 1, 0.05]
       ],
-      first: ['tank', 'rear'],
+      first: ['tank'],
       gift: 'h_tac',
       item: [
         ['w_nail', 0.1],
@@ -1440,7 +1486,7 @@
       theme: 'air',
       tpad: [4, 8],
       need: 4,
-      up: { easy: 2, norm: 2.2, hard: 2.5 },
+      up: { easy: 1.8, norm: 2, hard: 2.4 },
       lastText: 'Berta begurul!',
       animal: 'bunny',
       hp: 1.12,
@@ -1449,7 +1495,7 @@
       cash: 430,
       w: 19,
       h: 10.4,
-      text: 'Buldó gépei felszállásra várnak. Lődd ki őket a kifutón, különben az égből potyognak a zsoldosok!',
+      text: 'Buldó gépei felszállásra várnak. Amelyik felszáll, az minden hullámban visszajön, a végén elit katonákkal. Lődd ki őket a kifutón!',
       weather: [
         ['wind', 0.25],
         ['rain', 0.15],
@@ -1458,6 +1504,14 @@
       ],
       dlg: { viper: 'v4in', boss: 'v4boss' },
       runway: [-1.85, 1.2],
+      // sky: a felszállt gépek útja a pálya fölött
+      sky: [
+        [-22, 3.4],
+        [-11, 2.6],
+        [0, 1.4],
+        [11, 2.2],
+        [22, 1]
+      ],
       rw: [
         [-20, -1.85],
         [-10, -1.85],
@@ -1533,7 +1587,7 @@
         ['bar', 3, 6, 1],
         ['dock', 4, 7, 0.65],
         ['radar', 4, 7, 0.6],
-        ['rear', 4, 7, 0.6],
+        ['mine', 3, 6, 0.6],
         ['tank', 2, 4, 0.4],
         ['rail', 2, 4, 0.35],
         ['tesla', 2, 4, 0.3],
@@ -1671,7 +1725,7 @@
       theme: 'snow',
       tpad: [2, 3],
       need: 5,
-      up: { easy: 2.35, norm: 2.35, hard: 3.35 },
+      up: { easy: 2.5, norm: 2.9, hard: 3.7 },
       lastText: 'Az erőd… elindult?!',
       lastWx: 'snow', // az utolsó hullámmal ez az időjárás is megérkezik
       animal: 'penguin',
@@ -1923,7 +1977,7 @@
   ];
   // ---- BESZÓLÁSOK ---- (szövegbuborékok csata közben)
   const TALK = {
-    start: ['Kávé kész, bunker kész. Jöhetnek!', 'Senki nem lép a fűre!', 'Ma is szép nap a hídfőn.'],
+    start: ['Kávé kész, sátor áll. Jöhetnek!', 'Senki nem lép a fűre!', 'Ma is szép nap a hídfőn.'],
     leak: ['Hé! A kávém!', 'Ki engedte ezt át?', 'Ez a széf felé megy!'],
     mid: ['Szép munka, fiúk!', 'Tartsátok a vonalat!', 'Ezt beírom a naplóba.'],
     hero: ['Úton vagyok.', 'Értettem.', 'Fedezzetek!'],
@@ -1976,6 +2030,10 @@
     rush: { name: 'Roham!', d: 'Az ellenség 10 mp-ig sokkal gyorsabb.', t: 10, spd: 1.4 },
     frost: { name: 'Fagyhullám!', d: 'Befagytak a tornyaid. Koppints rájuk, és kiolvadnak!', n: 3, t: 12 }
   };
+  // ---- FELSZÁLLT GÉPEK ---- (Reptér) n: ennyit dob, hullámonként per-rel többet; elit: ettől a hullámtól minden harmadik elit; last: az utolsó hullámban gépenként ennyi elit + annyiszor lastPer, ahány gép felszállt (legfeljebb lastMax); ennyi gép fölött (two) kétszer is visszafordulnak; max: egyszerre legfeljebb ennyi gép jön
+  const SKYDROP = { first: 4, n: 2, per: 0.4, elit: 6, last: 1, lastPer: 2, lastMax: 7, two: 3, max: 6, endless: 3 };
+  // ---- KÉSZENLÉTI SÁTOR ---- a bázis épülete: szintenként hány mp-enként hány katona indul az út végéről visszafelé
+  const TROOP = { cd: [0, 40, 36, 34, 30, 28], n: [0, 2, 2, 3, 3, 4], hp: [0, 60, 90, 130, 180, 240], dmg: [0, 8, 12, 17, 24, 32], med: 2, storm: 4 };
   const PERKS = {
     gun: { name: 'Friss tölténysor', d: 'Gépágyúk: +20% sebzés', ic: 'over', need: 'gun' },
     rocket: { name: 'Nagyobb durranás', d: 'Rakéták: +25% robbanási sugár', ic: 'clus', need: 'rocket' },
@@ -1983,7 +2041,7 @@
     radar: { name: 'Új antenna', d: 'Radarok: +15% hatótáv és bemérés', ic: 'emp', need: 'radar' },
     dock: { name: 'Tartalék akku', d: 'Minden dróndokk +1 drónt kap', ic: 'more', need: 'dock' },
     tank: { name: 'Vastag lemez', d: 'Tankok: +30% életerő', ic: 'plate', need: 'tank' },
-    rear: { name: 'Toborzóplakát', d: 'Hátsó táborok: 20%-kal sűrűbben küldenek', ic: 'vet', need: 'rear' },
+    troop: { name: 'Toborzóplakát', d: 'A Készenléti sátor katonái 25%-kal sűrűbben jönnek', ic: 'squad', troop: 1 },
     mine: { name: 'Aknaraktár', d: 'Aknarakók: +2 akna egyszerre', ic: 'jump', need: 'mine' },
     cash: { name: 'Rejtett kassza', d: 'Azonnal +150 pénz', ic: 'cash' },
     sale: { name: 'Raktári akció', d: 'Fejlesztés 12%-kal olcsóbb', ic: 'sale' },
@@ -2534,7 +2592,13 @@
       d: 'Új parancsok a csatába. A vonal túlsó végén mindig recseg valami.',
       marks: { 2: 'Utánpótlás', 3: 'Tüzérségi tűz', 5: 'harmadik parancs a csatában' }
     },
-    store: { name: 'Raktár', cost: 1, d: 'Lassan magától is gyűlik benne egy kis zsold és acél.', marks: {} }
+    store: { name: 'Raktár', cost: 1, d: 'Lassan magától is gyűlik benne egy kis zsold és acél.', marks: {} },
+    tent: {
+      name: 'Készenléti sátor',
+      cost: 1.1,
+      d: 'Csata közben időnként katonák indulnak innen, és az út végétől végigmennek a pályán.',
+      marks: { 2: 'szanitéc is jön velük', 4: 'rohamosztagos is jön velük' }
+    }
   };
   const BMAX = 5,
     BCOST = { money: [130, 260, 480, 800, 1250], steel: [45, 95, 175, 290, 440] },
@@ -2562,7 +2626,8 @@
       eMax: 18 + 3 * b.store,
       eMin: 5.5 - 0.5 * b.store,
       money: 8 * b.store,
-      steel: 3 * b.store
+      steel: 3 * b.store,
+      troop: b.tent || 0
     };
   }
   const cmdsOf = s => Object.keys(CMDS).filter(k => s.base.comms >= CMD_LVL[k]); // megnyílt parancsok
@@ -2604,7 +2669,7 @@
       deck: ['bar', 'gun', 'rocket'],
       cmds: ['squad', 'air'],
       towers: { bar: { l: 1, c: 0, m: [] }, gun: { l: 1, c: 0, m: [] }, rocket: { l: 1, c: 0, m: [] } },
-      base: { hq: 1, works: 0, camp: 0, comms: 1, store: 0 },
+      base: { hq: 1, works: 0, camp: 0, comms: 1, store: 0, tent: 0 },
       hero: 'solyom',
       heroes: { solyom: { xp: 0, sk: {}, eq: {}, scarf: 0 } },
       items: {},
@@ -2616,9 +2681,30 @@
       seen: {},
       mode: 'norm',
       tut: 0,
+      road: 0, // Csillagút: eddig a csillagszámig vette át a jutalmakat
       trn: 0, // kiképzés: 0 még nem ajánlottuk fel, 1 elvégezte, 2 már felajánlottuk
       mute: 0
     };
+  }
+  // a Hátsó tábor megszűnt: ami bele volt fektetve, visszajár, a kártyái az Aknarakóhoz kerülnek, és ingyen felépül a Készenléti sátor
+  function rearOff(s) {
+    const t = s.towers.rear,
+      o = { cards: 1 + (t.c || 0), money: 0, steel: 0 };
+    for (let l = 1; l < (t.l || 1); l++) {
+      const c = towerCost(l);
+      o.cards += c.cards;
+      o.money += c.money;
+    }
+    for (const m of t.mods || (t.mod ? [t.mod] : [])) o.steel += (MODS[m] || {}).steel || 0;
+    for (const p of t.pts || []) o.money += (PAINTS[p] || {}).money || 0;
+    s.money = (s.money || 0) + o.money;
+    s.steel = (s.steel || 0) + o.steel;
+    if (s.towers.mine) s.towers.mine.c += o.cards;
+    else s.towers.mine = { l: 1, c: o.cards - 1, m: [] };
+    s.base = s.base || {};
+    s.base.tent = Math.max(1, s.base.tent || 0);
+    delete s.towers.rear;
+    s.rearMsg = o; // a térképen egyszer elmondjuk
   }
   // régi mentések átalakítása az új felépítésre
   function migrate(s) {
@@ -2648,11 +2734,13 @@
     if (!HEROES[s.hero]) s.hero = 'solyom';
     s.ms = s.ms || {};
     for (const id in s.stars) if (!s.ms[id]) s.ms[id] = { norm: s.stars[id] };
+    if (s.towers.rear) rearOff(s);
     for (const k of Object.keys(s.towers)) if (!TOWERS[k]) delete s.towers[k];
+    s.road = s.road || 0;
     for (const k of ['bar', 'gun', 'rocket']) if (!s.towers[k]) s.towers[k] = { l: 1, c: 0, m: [] };
     s.deck = s.deck.filter(k => s.towers[k]);
     delete s.gear;
-    s.base = { hq: 0, works: 0, camp: 0, comms: 1, store: 0, ...(s.base || {}) };
+    s.base = { hq: 0, works: 0, camp: 0, comms: 1, store: 0, tent: 0, ...(s.base || {}) };
     for (const k in s.base) s.base[k] = Math.min(BMAX, Math.max(k === 'hq' || k === 'comms' ? 1 : 0, s.base[k] || 0));
     if (!s.itc) {
       s.itc = {};
@@ -2804,7 +2892,7 @@
       mode: s.mode,
       cmds: s.cmds.slice(),
       hero: heroStats(s),
-      ...(({ lives, cdf, squad }) => ({ lives, cdf, squad }))(baseFx(s.base))
+      ...(({ lives, cdf, squad, troop }) => ({ lives, cdf, squad, troop }))(baseFx(s.base))
     };
   }
   // ---- ZSÁKMÁNY ---- dropTable: pontosan azt mutatja, ami eshet; a grant ebből sorsol
@@ -2876,13 +2964,14 @@
   const STAR3 = { easy: 0.5, norm: 1, hard: 2 },
     STAR3R = { c: 1, r: 1, e: 0.5, l: 0.25 };
   const starGift = (L, mode, rar) => Math.max(1, Math.round((4 + 2 * L.id) * (STAR3[mode] || 1) * STAR3R[rar || 'c']));
-  function starCards(s, L, mode, out) {
+  const starCards = (s, L, mode, out) => weakCards(s, k => starGift(L, mode, TOWERS[k].rar), out);
+  function weakCards(s, cnt, out) {
     const weak = s.deck
       .filter(k => s.towers[k] && s.towers[k].l < MAXT)
       .sort((a, b) => s.towers[a].l - s.towers[b].l || s.towers[a].c - s.towers[b].c)
       .slice(0, 2);
     for (const k of weak) {
-      const n = starGift(L, mode, TOWERS[k].rar),
+      const n = cnt(k),
         o = out.find(o => o.k === 'card' && o.t === k);
       if (o) {
         s.towers[k].c += n;
@@ -2895,6 +2984,50 @@
     const m = s.ms[L.id] || {};
     for (const k of ['hard', 'norm', 'easy']) if ((m[k] || 0) >= i) return k;
     return (s.stars[L.id] || 0) >= i ? 'norm' : '';
+  }
+  // ---- CSILLAGÚT ---- egy fokozat 3 csillaga az összes könnyebbét is éri: Könnyű 3, Normál 6, Nehéz 9 pályánként (összesen 45)
+  function starPts(s, L) {
+    const m = s.ms[L.id] || {},
+      h = m.hard || 0,
+      n = Math.max(m.norm || 0, h);
+    return Math.max(m.easy || 0, n) + n + h;
+  }
+  const starSum = s => LEVELS.reduce((a, L) => a + starPts(s, L), 0);
+  // jutalmak: money, steel; weak: ennyi kártya a pakli két leggyengébb tornyának; card: [torony, darab]; item: felszerelés; paint: festés minden toronyhoz
+  const ROAD = [
+    { n: 3, money: 200, steel: 60 },
+    { n: 6, weak: 10 },
+    { n: 9, item: 'h_cow' },
+    { n: 12, money: 400, steel: 150 },
+    { n: 15, paint: 'csillag' },
+    { n: 18, weak: 16 },
+    { n: 21, item: 'a_com' },
+    { n: 24, card: ['tesla', 12] },
+    { n: 27, card: ['sat', 4] },
+    { n: 30, money: 900, steel: 350 },
+    { n: 33, item: 'a_exo' },
+    { n: 36, paint: 'legenda' },
+    { n: 39, weak: 30 },
+    { n: 42, card: ['sat', 10] },
+    { n: 45, item: 'h_gold', money: 2000 }
+  ];
+  const roadNext = s => ROAD.find(q => q.n > (s.road || 0)) || null;
+  // a soron következő jutalom átvétele; a visszaadott lista ugyanolyan, mint a zsákmányé
+  function roadTake(s) {
+    const q = roadNext(s),
+      out = [];
+    if (!q || starSum(s) < q.n) return null;
+    s.road = q.n;
+    for (const k of ['money', 'steel'])
+      if (q[k]) {
+        s[k] += q[k];
+        out.push({ k, n: q[k] });
+      }
+    if (q.weak) weakCards(s, () => q.weak, out);
+    if (q.card) addCard(s, q.card[0], q.card[1], out);
+    if (q.item) addItem(s, q.item, out);
+    if (q.paint) out.push({ k: 'paint', p: q.paint, rar: 'e' });
+    return out;
   }
   function grant(s, L, stars, first, mode, R) {
     R = R || Math.random;
@@ -2952,7 +3085,20 @@
     if (wave >= 6) itemCards(s, 1, out, Math.random);
     return out;
   }
+  // egy torony sebzésének szorzója az adott ellenségre
+  const vsOf = (k, E) => {
+    const v = k && TOWERS[k] && TOWERS[k].vs;
+    return v ? (E.boss && v.boss) || v[E.kind] || 1 : 1;
+  };
   root.D = {
+    vsOf,
+    SKYDROP,
+    TROOP,
+    ROAD,
+    starPts,
+    starSum,
+    roadNext,
+    roadTake,
     needOf,
     ITEM_CARDS,
     ICARD,

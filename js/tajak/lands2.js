@@ -490,6 +490,22 @@
       pack: '#e07a2a',
       badge: C.ye
     },
+    comm: {
+      camo: ['#3a2a34', '#7a3a3a'],
+      holst: 1,
+      body: '#4a3640',
+      pants: '#2f2630',
+      helm: '#2f2630',
+      vest: '#7a2a2a',
+      gun: 'mini',
+      skin: C.skin,
+      bad: 1,
+      visor: 1,
+      pad: '#a83a2e',
+      pack: '#2f2630',
+      badge: C.ye,
+      big: 1.16
+    },
     ski: {
       body: '#dfe9f0',
       pants: '#b8c8d6',
@@ -572,6 +588,7 @@
   }
   const manOf = k => p => DR.man(k, p);
   UNIT.para = manOf('para');
+  UNIT.comm = manOf('comm');
   UNIT.buldokv = manOf('buldokv');
   UNIT.buldo2 = p => DR.man('buldo2', p.a !== undefined && p.a !== null ? { ...p, m: 1 } : p);
   UNIT.ski = p => {
@@ -737,6 +754,7 @@
     wheel(-26, -10, 13, a);
     wheel(-54, -10, 13, a);
   };
+  UNIT.cargo = p => UNIT.plane({ ...p, w: 0 }); // ugyanaz a gép a levegőben
   UNIT.gen = p => {
     // pajzskocsi: energiaburát von a társai köré
     const a = p.w || 0,

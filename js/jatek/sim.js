@@ -62,6 +62,10 @@
       this.lives = this.life0 = 20 + (lo.lives || 0);
       this.t = 0;
       if (level.rw) this.paths.rw = smooth(level.rw);
+      if (level.sky) this.paths.sky = smooth(level.sky);
+      this.esc = 0; // ennyi felszállt gép jár vissza (Reptér)
+      this.troop = level.train ? 0 : lo.troop || 0; // a Készenléti sátor szintje a bázison
+      this.troopT = 6;
       this.pds = [];
       this.carts = [];
       this.ev = [];
@@ -164,6 +168,10 @@
           end = Math.max(end, tm);
         }
       }
+      // a korábban felszállt gépek visszajönnek
+      if (this.esc)
+        for (let i = 0; i < Math.min(this.esc, this.L.endless ? D.SKYDROP.endless : D.SKYDROP.max); i++)
+          this.queue.push({ t: this.t + D.PACE.waveDelay + 4 + i * 3.2, k: 'cargo', p: 'sky', i });
       this.queue.sort((a, b) => a.t - b.t);
       this.next = this.wave < this.L.waves.length ? end - this.t + D.PACE.gap : -1;
       this.nextMax = this.next;
@@ -182,7 +190,7 @@
     }
     // ---- erősítőkártyák ----
     perkOpts() {
-      const o = Object.keys(D.PERKS).filter(k => !this.pk[k] && (!D.PERKS[k].need || this.lo.towers[D.PERKS[k].need])),
+      const o = Object.keys(D.PERKS).filter(k => !this.pk[k] && (!D.PERKS[k].need || this.lo.towers[D.PERKS[k].need]) && (!D.PERKS[k].troop || this.troop)),
         r = [];
       while (r.length < 3 && o.length) r.push(o.splice(Math.floor(this.R() * o.length), 1)[0]);
       return r;
@@ -265,7 +273,7 @@
     // hóvihar: egy torony befagy; koppintásokra (3–5) vagy magától kiolvad
     freeze(sec, x, z, r) {
       const l = this.tw.filter(
-          t => !t.life && !D.TOWERS[t.k].rear && t.k !== 'tank' && !(t.off > 0) && !(t.warm > this.t) && (r === undefined || dst(t.x, t.z, x, z) < r)
+          t => !t.life && t.k !== 'tank' && !(t.off > 0) && !(t.warm > this.t) && (r === undefined || dst(t.x, t.z, x, z) < r)
         ),
         t = l[Math.floor(this.R() * l.length)];
       if (!t) return null;
@@ -568,7 +576,7 @@
       const p = +q.p[1],
         P = this.paths[p],
         s = P.len * (0.3 + 0.2 * (q.ds || 0)) + (((q.i || 0) % 4) - 1.5) * 0.7;
-      if (!q.i) {
+      if (!q.i && !q.quiet) {
         const o = at(P, s, {});
         this.emit('flyby', { x: o.x, z: o.z });
       }
@@ -579,9 +587,28 @@
     }
     takeoff(e) {
       this.emit('takeoff', { e });
-      const ds = this.R();
-      for (let i = 0; i < 5; i++) this.queue.push({ t: this.t + 4.6 + i * 0.3, k: 'para', p: 'd0', i, ds });
+      const Q = D.SKYDROP,
+        ds = this.R();
+      this.esc++;
+      for (let i = 0; i < Q.first; i++) this.queue.push({ t: this.t + 4.6 + i * 0.3, k: 'para', p: 'd0', i, ds });
+      // az utolsó hullámban már nincs „következő”: rögtön visszafordul
+      if (this.lastWave()) this.queue.push({ t: this.t + 9, k: 'cargo', p: 'sky', i: 0 });
       this.queue.sort((a, b) => a.t - b.t);
+    }
+    lastWave() {
+      return !this.L.endless && this.wave >= this.L.waves.length;
+    }
+    // a visszatérő gép ledobja a csapatát: hullámról hullámra többet és erősebbet, az utolsóban csupa elitet
+    airdrop(e) {
+      const Q = D.SKYDROP,
+        last = this.lastWave(),
+        n = last ? Math.min(Q.lastMax, Q.last + Q.lastPer * this.esc) : Math.min(9, Math.floor(Q.n + this.wave * Q.per)),
+        ds = this.R(),
+        p = 'd' + (e.id % this.L.paths.length);
+      for (let i = 0; i < n; i++)
+        this.queue.push({ t: this.t + 0.2 + i * 0.25, k: last || (this.wave >= Q.elit && i % 3 === 2) ? 'comm' : 'para', p, i, ds, quiet: 1 });
+      this.queue.sort((a, b) => a.t - b.t);
+      this.emit('airdrop', { e, last });
     }
     // poggyászvonat: visszafelé végigmegy az úton, és mindenkit elsodor
     cartStep(dt) {
@@ -648,13 +675,6 @@
         if (P.mine) S.cap += 2;
         if (k.jump) S.splash *= 1.5;
       }
-      if (t.k === 'rear') {
-        if (P.rear) S.rate *= 0.8;
-        if (k.vet) {
-          S.hp *= 1.4;
-          S.dmg *= 1.4;
-        }
-      }
       if (t.k === 'tank') {
         if (P.tank) S.hp *= 1.3;
         for (const m of t.men)
@@ -697,26 +717,31 @@
         }
       return b;
     }
-    // hátul van-e a toronyhely? (az út második felénél)
-    rearOk(i) {
-      const p = this.L.pads[i];
-      let bd = 1e9,
-        q = 0;
-      for (const P of this.paths)
-        for (let s = 1; s < P.len - 1; s += 0.3) {
-          const o = at(P, s, {}),
-            d = dst(o.x, o.z, p[0], p[1]);
-          if (d < bd) {
-            bd = d;
-            q = s / P.len;
-          }
-        }
-      return q >= 0.5;
+    // mennyire jó a k toronynak az i. hely: 2 kiváló, 1 közepes, 0 gyenge (a hatótávon belüli úthossz a pálya legjobb helyéhez és a hatótávhoz mérve)
+    padFit(i, k) {
+      const lo = this.lo.towers[k] || { lvl: 1 },
+        R = D.towerStats(k, 0, lo.lvl, lo.mod).range,
+        m = (this._fit = this._fit || {});
+      if (!m[k])
+        m[k] = this.L.pads.map(p => {
+          let n = 0;
+          for (const P of [...this.paths, ...(this.paths.rw && k !== 'bar' && k !== 'tank' ? [this.paths.rw] : [])])
+            for (let s = 1.5; s < P.len - 2; s += 0.3) {
+              const o = at(P, s, this._o || (this._o = {}));
+              if (dst(o.x, o.z, p[0], p[1]) < R) n += 0.3;
+            }
+          return n;
+        });
+      // a pálya legjobb helyeihez mérve: kiváló, jó vagy gyenge
+      const top = [...m[k]].sort((a, c) => c - a)[1] || m[k][0],
+        q = m[k][i] / Math.max(0.1, top);
+      return q > 0.8 ? 2 : q < 0.5 ? 0 : 1;
     }
     build(i, k) {
+      if (!D.TOWERS[k]) return null; // félbemaradt régi csatában lehet már megszűnt torony
       const c = this.tcost(k, 0),
         p = this.L.pads[i];
-      if (!p || (D.TOWERS[k].rear && !this.rearOk(i)) || this.cash < c || this.tw.some(t => t.i === i) || !this.lo.towers[k]) return null;
+      if (!p || this.cash < c || this.tw.some(t => t.i === i) || !this.lo.towers[k]) return null;
       this.cash -= c;
       const t = {
         id: this.id++,
@@ -1033,8 +1058,10 @@
       }
       return true;
     }
-    hurt(e, d, pierce) {
+    // k: melyik torony sebez (a célpont fajtája szerint erősebb vagy gyengébb)
+    hurt(e, d, pierce, k) {
       if (e.hp <= 0 || e.gone) return;
+      if (k) d *= D.vsOf(k, e.E);
       if (e.shd > 0) d *= 0.6;
       d *= 1 - e.E.armor * (1 - (pierce || 0));
       if (e.melt > 0) d *= (1 - e.E.armor * 0.5) / Math.max(0.2, 1 - e.E.armor * (1 - (pierce || 0) * 0.5));
@@ -1073,6 +1100,7 @@
           this.crates.push(c);
           this.emit('drop', { c });
         }
+        if (e.k === 'cargo') this.esc = Math.max(0, this.esc - 1); // ez a gép többé nem jön vissza
         this.cash += e.pay;
         this.kills++;
         this.emit('die', { e });
@@ -1091,11 +1119,11 @@
           }
       }
     }
-    boom(x, z, r, d, pierce, air) {
+    boom(x, z, r, d, pierce, air, k) {
       for (const e of this.en) {
         if (!air && e.E.kind === 'air') continue;
         const q = dst(e.x, e.z, x, z) - e.r * 0.5;
-        if (q < r) this.hurt(e, d * (q < r * 0.5 ? 1 : 0.6), pierce);
+        if (q < r) this.hurt(e, d * (q < r * 0.5 ? 1 : 0.6), pierce, k);
       }
     }
     pick(x, z, r, f) {
@@ -1121,7 +1149,7 @@
       }
       while (this.queue.length && this.queue[0].t <= this.t) {
         const q = this.queue.shift();
-        if (typeof q.p === 'string' && q.p !== 'rw') this.chute(q);
+        if (typeof q.p === 'string' && q.p[0] === 'd') this.chute(q);
         else {
           const e = this.spawn(q.k, q.p, q.i);
           if (q.p === 'rw') this.emit('planein', { e });
@@ -1196,7 +1224,7 @@
         f.l -= dt;
         for (const e of this.en)
           if (e.E.kind !== 'air' && dst(e.x, e.z, f.x, f.z) < f.r) {
-            this.hurt(e, f.d * dt * this.ff, 0.7);
+            this.hurt(e, f.d * dt * this.ff, 0.7, f.k);
             e.burn = 0.4;
             if (this.wx && this.wx.W.spread) {
               e.dot = Math.max(e.dot || 0, 0.8);
@@ -1218,7 +1246,7 @@
       this.mines = this.mines.filter(m => {
         if (m.b > this.t || !this.en.some(e => e.hp > 0 && e.E.kind !== 'air' && dst(e.x, e.z, m.x, m.z) < 0.38 + e.r * 0.35)) return true;
         const S = m.t.S;
-        this.boom(m.x, m.z, S.splash, S.dmg, S.pierce);
+        this.boom(m.x, m.z, S.splash, S.dmg, S.pierce, false, 'mine');
         this.ignite(m.x, m.z, S.splash);
         if (m.t.sk.emine)
           for (const e of this.en)
@@ -1226,6 +1254,10 @@
         this.emit('boom', { x: m.x, z: m.z, r: S.splash });
         return false;
       });
+      if (this.troop && this.wave && (this.en.length || this.queue.length) && (this.troopT -= dt * (this.pk.troop ? 1.25 : 1)) <= 0) {
+        this.troopT = D.TROOP.cd[this.troop];
+        this.march();
+      }
       this.defenders(dt);
       this.towers(dt);
       this.enemies(dt);
@@ -1416,42 +1448,25 @@
         this.emit('slam', { d, r: 2.2 });
       }
     }
-    // hátsó tábor: katona indul az út eleje felé; felső fokozaton néha szanitéc vagy rohamosztagos
-    march(t) {
-      const S = t.S,
-        ok = this.paths
-          .map((P, p) => {
-            let bd = 1e9,
-              bs = 0;
-            for (let s = 1; s < P.len - 1; s += 0.3) {
-              const o = at(P, s, {}),
-                d = dst(o.x, o.z, t.x, t.z);
-              if (d < bd) {
-                bd = d;
-                bs = s;
-              }
-            }
-            return { p, bd, bs };
-          })
-          .filter((q, i, a) => q.bd < Math.min(...a.map(z => z.bd)) + 1.2);
-      for (let j = 0; j < (t.sk.twos ? 2 : 1); j++) {
-        t.no = (t.no || 0) + 1;
-        const q = ok[t.no % ok.length],
-          sub = t.l > 2 && t.no % 4 === 0 ? 'smed' : t.l > 3 && t.no % 3 === 0 ? 'roham' : '',
+    // Készenléti sátor: katonák indulnak az út végéről az eleje felé, útvonalanként felváltva
+    march() {
+      const T = D.TROOP,
+        l = this.troop;
+      for (let j = 0; j < T.n[l]; j++) {
+        const no = (this.troopN = (this.troopN || 0) + 1),
+          p = no % this.L.paths.length,
+          P = this.paths[p],
+          s = P.len - 3.4 + j * 0.55,
+          sub = l >= T.storm && no % 4 === 0 ? 'roham' : l >= T.med && no % 5 === 0 ? 'smed' : '',
           f = sub === 'roham' ? 1.6 : 1,
-          m = this.mk('sold', t.x + (j ? 0.4 : 0), t.z + 0.4, {
-            hp: S.hp * f,
-            dmg: S.dmg * (sub === 'smed' ? 0.6 : f),
-            rate: 0.95,
-            range: 2,
-            spd: 1.25
-          });
-        Object.assign(m, { t, sub, p: q.p, s: q.bs, off: [-0.35, 0.3, 0][t.no % 3], life: 45, heal: 2, lv: t.l, j: t.no % 3 });
-        const o = at(this.paths[q.p], q.bs, {});
+          o = at(P, s, {}),
+          m = this.mk('sold', o.x, o.z, { hp: T.hp[l] * f, dmg: T.dmg[l] * (sub === 'smed' ? 0.6 : f), rate: 0.95, range: 2, spd: 1.25 });
+        Object.assign(m, { sub, p, s, off: [-0.35, 0.3, 0][no % 3], life: 60, heal: 2, lv: l > 3 ? 4 : l, j: no % 3 });
         m.hx = o.x;
         m.hz = o.z;
       }
-      this.emit('march', { t });
+      const e = at(this.paths[0], this.paths[0].len - 3.2, {});
+      this.emit('march', { x: e.x, z: e.z });
     }
     heroShot(d, e) {
       const S = d.S;
@@ -1494,7 +1509,7 @@
         if (!b) break;
         hit.add(b);
         dmg *= fall;
-        this.hurt(b, dmg, pierce);
+        this.hurt(b, dmg, pierce, src && src.k);
         if (b.E.kind === 'veh') b.stun = Math.max(b.stun, b.E.boss ? 0.1 : 0.3);
         pts.push([b.x, b.z, b.E.kind === 'air' ? 1.5 : 0.4]);
         a = b;
@@ -1571,15 +1586,7 @@
         t.T -= dt;
         if (t.over > 0) t.over -= dt;
         if (t.chg > 0) t.chg -= dt;
-        if (t.k === 'rear') {
-          if (t.cd <= 0) {
-            const n = this.df.filter(d => d.t === t && !d.gone).length;
-            if (n < S.cap && (this.en.length || this.queue.length)) {
-              t.cd = S.rate;
-              this.march(t);
-            } else t.cd = 0.5;
-          }
-        } else if (t.k === 'mine') {
+        if (t.k === 'mine') {
           if (t.cd <= 0) {
             t.cd = 0.5;
             if (this.mines.filter(m => m.t === t).length < S.cap && (this.en.length || this.queue.length))
@@ -1618,7 +1625,7 @@
             if (t.cd <= 0 && Math.abs(d) < 0.4) {
               t.cd = S.rate / (t.over > 0 ? 2 : 1);
               if (t.k === 'gun') {
-                this.hurt(tg, S.dmg, S.pierce);
+                this.hurt(tg, S.dmg, S.pierce, 'gun');
                 this.emit('gun', { t, e: tg });
               } else {
                 this.sh.push({
@@ -1667,16 +1674,21 @@
                   const v = Math.atan2((e.z - t.z) * KZ, e.x - t.x) - t.a;
                   if (Math.abs(Math.atan2(Math.sin(v), Math.cos(v))) > D.TOWERS.flame.arc + 0.25 / Math.max(0.5, q)) continue;
                   if (t.sk.melt) e.melt = 0.5;
-                  this.hurt(e, S.dmg * 0.12 * this.ff, S.pierce);
+                  this.hurt(e, S.dmg * 0.12 * this.ff, S.pierce, 'flame');
                   e.dot = 2;
-                  e.dotV = Math.max(e.dotV || 0, S.burn);
+                  e.dotV = Math.max(e.dotV || 0, S.burn * D.vsOf('flame', e.E));
                   e.burn = 0.4;
                 }
                 this.ignite(tg.x, tg.z, 0.5);
                 this.emit('flame', { t });
+                const Q = D.TOWERS.flame.trail;
+                if (!(t.tr > this.t)) {
+                  t.tr = this.t + Q.every;
+                  this.fires.push({ x: tg.x, z: tg.z, r: Q.r, l: Q.l, d: S.burn * Q.k, id: t.id, k: 'flame' });
+                }
                 if (t.sk.napalm && t.T <= 0) {
                   t.T = 2.4;
-                  this.fires.push({ x: tg.x, z: tg.z, r: 1, l: 4, d: S.dmg * 0.5, id: t.id });
+                  this.fires.push({ x: tg.x, z: tg.z, r: 1, l: 4, d: S.dmg * 0.5, id: t.id, k: 'flame' });
                 }
               }
             }
@@ -1699,7 +1711,7 @@
               this.sh.push({
                 id: this.id++,
                 ice: 1,
-                fz: t.n % 4 === 0,
+                fz: t.n % D.TOWERS.cryo.every === 0,
                 x: t.x,
                 z: t.z,
                 e: tg,
@@ -1720,7 +1732,7 @@
           t.tg = tg;
           if (tg && t.cd <= 0) {
             t.cd = S.rate / (t.chg > 0 ? 2 : 1);
-            this.hurt(tg, S.dmg, S.pierce);
+            this.hurt(tg, S.dmg, S.pierce, 'tesla');
             if (tg.E.kind === 'veh') tg.stun = Math.max(tg.stun, tg.E.boss ? 0.15 : 0.4);
             this.chain(t.x, t.z, tg, S.dmg, S.chain - 1 + ((W && W.chain) || 0), S.pierce, t.sk.keep ? 1 : 0.8, t);
           }
@@ -1728,7 +1740,7 @@
             t.T = 9;
             const hit = this.en.filter(e => e.hp > 0 && e.s > 1 && dst(e.x, e.z, t.x, t.z) < RG(t));
             for (const e of hit) {
-              this.hurt(e, S.dmg * 1.1, S.pierce);
+              this.hurt(e, S.dmg * 1.1, S.pierce, 'tesla');
               this.emit('arc', {
                 pts: [
                   [t.x, t.z, 1.35],
@@ -1765,7 +1777,7 @@
                   u = dx * cx + dz * cz;
                 if (u < 0 || u > L0 || Math.abs(dx * cz - dz * cx) > 0.5 + e.r * 0.6) continue;
                 if (t.sk.tag) e.tag = 4;
-                this.hurt(e, S.dmg * (big ? 2 : 1), S.pierce);
+                this.hurt(e, S.dmg * (big ? 2 : 1), S.pierce, 'rail');
               }
               this.emit('rail', { t, x: t.x + cx * L0, z: t.z + (cz * L0) / KZ, big });
             }
@@ -1883,7 +1895,7 @@
           d.a = d.tg.x < d.x ? Math.PI : 0;
           if (d.cd <= 0 && dst(d.tg.x, d.tg.z, d.x, d.z) < 2.6) {
             d.cd = S.rate;
-            this.hurt(d.tg, S.dmg, S.pierce);
+            this.hurt(d.tg, S.dmg, S.pierce, 'dock');
             this.emit('dshot', { d, e: d.tg });
           }
           if (t.sk.bomb && d.bm <= 0 && d.tg.E.kind !== 'air') {
@@ -1928,7 +1940,7 @@
         }
         for (const e of this.en)
           if (dst(e.x, e.z, b.x, b.z) < b.r + e.r * 0.4) {
-            this.hurt(e, b.d * dt, 0.7);
+            this.hurt(e, b.d * dt, 0.7, 'sat');
             e.burn = 0.3;
           }
         this.ignite(b.x, b.z, 0.4);
@@ -1967,7 +1979,7 @@
           this.emit('frost', { x: s.tx, z: s.tz, r: s.S.splash, y: air ? 1.5 : 0, fz: s.fz });
           return false;
         }
-        this.boom(s.tx, s.tz, s.S.splash, s.d, s.S.pierce, true);
+        this.boom(s.tx, s.tz, s.S.splash, s.d, s.S.pierce, true, 'rocket');
         if (s.sk.fire && !air) this.fires.push({ x: s.tx, z: s.tz, r: s.S.splash * 0.8, l: 3, d: s.d * 0.12, id: s.id });
         if (s.sk.clus && !air)
           for (let i = 0; i < 3; i++)
@@ -2183,6 +2195,21 @@
           if (e.s >= this.paths.rw.len - 1) {
             e.gone = 1;
             this.takeoff(e);
+          }
+        } else if (e.p === 'sky') {
+          const L0 = this.paths.sky.len;
+          if (!e.drp && e.s > L0 * 0.42) {
+            e.drp = 1;
+            this.airdrop(e);
+          }
+          if (e.s >= L0 - 1) {
+            // az utolsó hullámban még egy kört fordul
+            if (this.lastWave() && !e.pass && this.esc >= D.SKYDROP.two) {
+              e.pass = 1;
+              e.s = 0;
+              e.drp = 0;
+              this.pos(e);
+            } else e.gone = 1;
           }
         } else if (e.s >= this.paths[e.p].len - 2.6) {
           e.gone = 1;

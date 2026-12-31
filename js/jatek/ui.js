@@ -111,6 +111,8 @@ const hurtHud = () => {
 function hud() {
   set($('#lv'), '' + B.lives);
   set($('#cs'), '' + B.cash);
+  $('#esb').hidden = !B.esc;
+  if (B.esc) set($('#es'), '' + B.esc);
   set($('#wv'), B.L.endless ? '' + B.wave : `${B.wave}/${B.L.waves.length}`);
   const h = B.hero,
     cd = (e, v, m) => {
@@ -332,20 +334,8 @@ function padMenu(i) {
       const X = D.TOWERS[k],
         c = B.tcost(k, 0),
         q = B.lo.towers[k],
-        T = D.towerStats(k, 0, q.lvl, q.mod);
-      if (X.rear && !B.rearOk(i))
-        return {
-          a: at5(j, ks.length),
-          cls: 'poor',
-          img: `<img src="${pic['i_' + k]}" alt="">`,
-          t: 'hátul',
-          label: X.name,
-          now: 1,
-          go: () => {
-            snd('no');
-            info(`<b>${X.name}</b> Csak a bázisodhoz közelebbi helyekre építhető, az út második felénél.`);
-          }
-        };
+        T = D.towerStats(k, 0, q.lvl, q.mod),
+        ft = TR.on || k === 'sat' ? -1 : B.padFit(i, k); // mennyire jó ez a hely ennek a toronynak
       if (TR.on && !TR.may(i, k))
         return {
           a: at5(j, ks.length),
@@ -361,14 +351,16 @@ function padMenu(i) {
         };
       return {
         a: at5(j, ks.length),
-        cls: 'q-' + X.rar + (TR.on && !TR.free() ? ' hl' : ''),
+        cls: 'q-' + X.rar + (TR.on && !TR.free() ? ' hl' : '') + (ft < 0 ? '' : ' ft ft' + ft),
         img: `<img src="${pic['i_' + k]}" alt="">`,
         t: c,
         cost: c,
         label: `${X.name}, ${c} pénz`,
         pre: () => {
           ring(p[0], p[1], T.range);
-          info(`<b>${X.names[0]}</b> ${X.role}.<br><i>${statLine(k, T)}</i>`);
+          info(
+            `<b>${X.names[0]}</b> ${TR.on ? X.role + '.' : proCon(X)}<br><i>${statLine(k, T)}</i>${ft < 0 ? '' : ` · <em class="fw${ft}">${['gyenge hely neki', 'jó hely neki', 'kiváló hely neki'][ft]}</em>`}`
+          );
         },
         go: () => {
           const t = B.build(i, k);
@@ -380,11 +372,12 @@ function padMenu(i) {
 }
 const n1 = v => (Math.round(v * 10) / 10 + '').replace('.', ','),
   n0 = v => Math.round(v) + '';
+// miben nagyon jó és miben nagyon gyenge a torony
+const proCon = X => `<em class="fw2">${ic('ok', 14)} ${X.pro}</em> <em class="fw0">✕ ${X.con}</em>`;
 // egysoros statisztika a csatában
 const statLine = (k, S0) =>
   ({
     tank: () => `${ic('heart', 15)} ${n0(S0.hp)} · ${S0.blk} ellenséget tart fel · sebzés ${n0(S0.dmg)} területre`,
-    rear: () => `${n1(S0.rate)} mp-enként egy katona · ${ic('heart', 15)} ${n0(S0.hp)} · sebzés ${n0(S0.dmg)}`,
     mine: () => `${n1(S0.rate)} mp-enként egy akna, legfeljebb ${S0.cap} · sebzés ${n0(S0.dmg)}`,
     radar: () => `célpont +${n0(S0.mark * 100)}% sebzés, −${n0(S0.slow * 100)}% sebesség`,
     bar: () => `3 katona · ${ic('heart', 15)} ${n0(S0.hp)} · sebzés ${n0(S0.dmg)}`,
@@ -465,7 +458,7 @@ function towMenu(t) {
       }
     });
   const PR = ['Elöl', 'Erős', 'Gyenge'],
-    pri = !['bar', 'radar', 'tank', 'rear', 'mine'].includes(t.k);
+    pri = !['bar', 'radar', 'tank', 'mine'].includes(t.k);
   if (pri)
     bs.push({
       a: Math.PI * 0.8,
@@ -501,9 +494,6 @@ const sv = d =>
 const SKI = {
   plate: sv('<path d="M12 2l8 3v7q0 7-8 10-8-3-8-10V5z" fill="#8d98a3"/><path d="M12 6v12M7 9h10"/>'),
   salvo: sv('<path d="M12 2l2 6 6-2-3 5 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-5 6 2z" fill="#f07a1e"/>'),
-  twos: sv(
-    '<circle cx="8" cy="7" r="3" fill="#7f9b35"/><circle cx="16" cy="7" r="3" fill="#7f9b35"/><path d="M3 20v-4q0-4 5-4t4 4 0-4 4-4 5 4v4z" fill="#7f9b35"/>'
-  ),
   vet: sv('<path d="M6 3h12v7l-6 4-6-4z" fill="#d23a2a"/><path d="M12 12l2 4h4l-3 2.500 1 3.500-4-2-4 2 1-3.500L6 16h4z" fill="#ffc928"/>'),
   jump: sv(
     '<path d="M4 18h16l-2 3H6z" fill="#8a9a4a"/><ellipse cx="12" cy="9" rx="6" ry="3" fill="#8a9a4a"/><path d="M12 17v-5M8 16l-2-3M16 16l2-3"/>'
@@ -1173,6 +1163,8 @@ const cardRow = r =>
           ok = t.c >= c.cards && t.l < D.MAXT;
         return `<div class="rc q-${o.rar} ${o.k === 'unlock' ? 'new' : ''}" ${st}><img src="${tp(o.t, 1)}" alt=""><b>${o.k === 'unlock' ? 'Új! +' + o.n : '+' + o.n}</b><small>${D.TOWERS[o.t].name}</small>${o.k === 'card' ? `<u class="${ok ? 'ok' : ''}"><i style="width:${Math.min(100, (t.c / c.cards) * 100)}%"></i></u>` : ''}</div>`;
       }
+      if (o.k === 'paint')
+        return `<div class="rc q-e new" ${st}><img src="${tp('gun', 4, D.PAINTS[o.p].col)}" alt=""><b>Új festés!</b><small>${D.PAINTS[o.p].name}</small></div>`;
       if (o.k === 'hero')
         return `<div class="rc q-l new" ${st}><img src="${pic['h_' + o.h]}" alt=""><b>Új hős!</b><small>${D.HEROES[o.h].short}</small></div>`;
       if (o.k === 'icard') {
@@ -1250,6 +1242,7 @@ function finish() {
     const L3 = s.stars[L.id] || 0,
       f = !s.stars[L.id],
       f3 = B.stars === 3 && ((s.ms[L.id] || {})[s.mode] || 0) < 3, // ezen a fokozaton most először lett meg a 3 csillag
+      sp0 = D.starSum(s),
       r = D.grant(s, L, B.stars, f, s.mode);
     s.stars[L.id] = Math.max(s.stars[L.id] || 0, B.stars);
     {
@@ -1264,9 +1257,10 @@ function finish() {
     noteNew(r);
     save();
     snd('win');
-    const fin = f && L.id === 5;
+    const fin = f && L.id === 5,
+      sp = D.starSum(s) - sp0; // ennyivel nőtt a Csillagút
     modal(
-      `<h2>${fin ? 'Vége a hadjáratnak!' : 'Győzelem!'}</h2>${fin ? '<p>Buldó azóta a bázison főzi a kávét. Irány a Nehéz fokozat vagy a Végtelen mód!</p>' : ''}<div class="wt">${stars(B.stars, s.mode)}<div class="pills">${resRow(r)}${s.build ? `<span class="pill">${ic('hammer', 22)}−${D.BWIN} perc</span>` : ''}</div></div><div class="rcs" data-scroll>${cardRow(r)}</div>${med()}${B.stars === 3 ? (f3 ? `<p>${{ easy: 'Bronz', norm: 'Ezüst', hard: 'Arany' }[s.mode]} csillagok: ráadás kártyák a pakli két leggyengébb tornyának!${L3 < 3 ? ' Megnyílt a Végtelen mód és az Automata!' : ''}</p>` : '') : '<p>A 3 csillaghoz legfeljebb 2 életet veszíthetsz.</p>'}<div class="row"><button class="big" id="m1">Tovább</button><button id="m2">Újra</button></div>`,
+      `<h2>${fin ? 'Vége a hadjáratnak!' : 'Győzelem!'}</h2>${fin ? '<p>Buldó azóta a bázison főzi a kávét. Irány a Nehéz fokozat vagy a Végtelen mód!</p>' : ''}<div class="wt">${stars(B.stars, s.mode)}<div class="pills">${resRow(r)}${s.build ? `<span class="pill">${ic('hammer', 22)}−${D.BWIN} perc</span>` : ''}${sp ? `<span class="pill y">${ic('star', 20)}+${sp} a Csillagúton</span>` : ''}</div></div><div class="rcs" data-scroll>${cardRow(r)}</div>${med()}${B.stars === 3 ? (f3 ? `<p>${{ easy: 'Bronz', norm: 'Ezüst', hard: 'Arany' }[s.mode]} csillagok: ráadás kártyák a pakli két leggyengébb tornyának!${L3 < 3 ? ' Megnyílt a Végtelen mód és az Automata!' : ''}</p>` : '') : '<p>A 3 csillaghoz legfeljebb 2 életet veszíthetsz.</p>'}<div class="row"><button class="big" id="m1">Tovább</button><button id="m2">Újra</button></div>`,
       'wide'
     );
     party(B.stars);

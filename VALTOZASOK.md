@@ -1,5 +1,22 @@
 # Változások
 
+## 2026. december 31. – hatodik változat
+
+**Új**
+- Minden torony nagyon jó valamiben és nagyon gyenge valami másban; a tornyok lapja és az építés is kiírja, miben.
+- Építéskor zöld, sárga vagy piros pötty mutatja, mennyire jó a hely az adott toronynak.
+- Csillagút: pályánként 9 csillag (Könnyű 3, Normál 6, Nehéz 9), összesen 45, minden harmadiknál jutalom. Az eddigi csillagok is számítanak.
+- Készenléti sátor a bázison: csata közben időnként katonák indulnak, és végigmennek a pályán.
+- Az út végén katonai sátor áll.
+
+**Egyensúly**
+- A lángszóró, a tank, a fagyágyú és az aknarakó messzebbre ér.
+- Reptér: a gépek kevesebb életet kaptak, de amelyik felszáll, hullámonként visszatér egyre több katonával, a végén elitekkel.
+- Az öt pálya nehézsége az új tornyokhoz igazodik.
+
+**Megszűnt**
+- A Hátsó tábor torony. A ráköltött pénz visszajár, a kártyái az Aknarakóhoz kerülnek.
+
 ## 2026. december 31. – ötödik változat
 
 **Új**

@@ -7,7 +7,8 @@ const BPOS = {
   comms: [880, 288, 170, 190],
   works: [322, 306, 190, 130],
   camp: [806, 452, 230, 110],
-  store: [420, 462, 200, 110]
+  store: [420, 462, 200, 110],
+  tent: [1000, 392, 150, 104]
 };
 const BW = 1560,
   BH = 600,
@@ -46,6 +47,16 @@ const starB = (x, y, r, c) => {
     d += (i ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1);
   }
   dO(d + 'Z', c || GOLD, { w: 2.6, x: 2, y: 2, h: 1.4 });
+};
+// hosszú katonai sátor nyitott bejárattal (l: díszesség)
+const tentB = (c, l) => {
+  dO('M-24 12L-40 -48L72 -54L84 4Q28 20 -24 12Z', dDk(c, 0.22), { w: 3.6, x: 6, y: 5, h: 0 });
+  dO('M-40 -46L-8 -92L56 -96L78 -52Q18 -38 -40 -46Z', c, { w: 3.8, x: 8, y: 7, h: 3 });
+  dL('M14 -93L26 -44M36 -95L52 -46', 2, dDk(c, 0.35));
+  dO('M-84 8L-72 -38L-8 -92L-32 -46L-20 12Q-52 18 -84 8Z', dLt(c, 0.14), { w: 3.8, x: 5, y: 5, h: 0 });
+  dO('M-70 9L-62 -28Q-46 -54 -36 -42L-32 12Q-52 15 -70 9Z', '#2f2620', { w: 2.8, flat: 1 });
+  dO('M-62 -28Q-46 -54 -36 -42L-40 -26Q-50 -18 -68 -8Z', dLt(c, 0.32), { w: 2.4, flat: 1 });
+  dX(`M0 -92V${-112 - l * 3}`, 3.4, dC.std, 4);
 };
 const doorB = (x, y, w, h, c) => {
     dO(dRR(x, y, w, h, 2), c, { w: 2.6, x: 3, y: 2 });
@@ -297,6 +308,24 @@ const BLD = {
       dF(dE(68, -5, 2.4), '#7be04a');
     }
   },
+  tent(l) {
+    // Készenléti sátor: egy kis sátorból szintenként nagyobb, díszesebb gyülekezőhely
+    shadB(78, 20, 6);
+    const c = ['', '#a59a5e', '#8f9a4a', '#7f9b35', '#6f8a30', '#4e6470'][l],
+      k = 0.62 + l * 0.055;
+    dF(dE(-6, 8, 74, 18), '#b98d4e', 0.55);
+    if (l > 2) dAt(48, -10, () => tentB(dLt(c, 0.12), 0), 0, k * 0.62);
+    dAt(0, 0, () => tentB(c, l), 0, k);
+    // sorakozó: puskaállvány, lóca, tábori lámpa
+    if (l > 1) {
+      dX('M-70 18V-8M-52 20V-6', 3, dC.wood, 4);
+      dL('M-73 -4H-49', 4.4, OUT2);
+      dL('M-73 -4H-49', 2.2, '#c08a4a');
+      for (const x of [-68, -61, -54]) dX(`M${x} 18L${x + 2} -14`, 2.6, '#4a5166', 3);
+    }
+    if (l > 3) for (const x of [26, 44]) bagsB(x + 8, 22);
+    if (l > 4) starB(12, -58, 11);
+  },
   store(l) {
     // Raktár
     shadB(94, 22);
@@ -402,7 +431,10 @@ const LIVE = {
       }
     g.globalAlpha = 1;
   },
-  store() {}
+  store() {},
+  tent(l) {
+    flagB(-1 + l * 1.5, -84 - l * 5, 0.8);
+  }
 };
 function flagB(x, y, s) {
   const w = q => Math.sin(time * 4 + q) * 3,
@@ -539,9 +571,7 @@ function basePaint(q) {
     0.98
   );
   add(214, 372, () => MAP.PROPS.truck(), 0.62);
-  add(1000, 372, () => MAP.PROPS.truck(), 0.56);
   add(238, 424, () => MAP.PROPS.barrels(1), 0.6);
-  add(980, 420, () => MAP.PROPS.crates(0), 0.6);
   add(470, 230, () => MAP.PROPS.lamp(0), 0.55);
   add(738, 230, () => MAP.PROPS.lamp(1), 0.55);
   add(560, 486, () => MAP.PROPS.barr(), 0.5);
@@ -952,6 +982,12 @@ const bRows = (k, l) => {
       ['Parancsok újratöltése', '−' + p(1 - f.cdf)],
       ['Parancsok a csatában', f.slots]
     ],
+    tent: (T => [
+      ['Katonák egyszerre', l ? T.n[l] + ' fő' : 'nincs'],
+      ['Ennyi időnként jönnek', l ? T.cd[l] + ' mp' : 'nincs'],
+      ['Egy katona életereje', l ? T.hp[l] : 0],
+      ['Egy katona sebzése', l ? T.dmg[l] : 0]
+    ])(D.TROOP),
     store: [
       ['Zsold óránként', f.money],
       ['Acél óránként', f.steel],

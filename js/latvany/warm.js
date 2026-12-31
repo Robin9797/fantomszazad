@@ -64,7 +64,7 @@ function warmStart() {
     if (k === 'merc') for (const v of ['merc', 'merc_1', 'merc_2']) fig(v);
     else if (k === 'runner') for (const v of ['runner', 'runner_1']) fig(v);
     else fig(k);
-    if (k === 'plane') fig('para');
+    if (k === 'plane') for (const v of ['para', 'cargo', 'comm']) fig(v);
     if (E.crew) foe('merc');
   };
   const deck = Object.keys(B.lo.towers),
@@ -74,7 +74,7 @@ function warmStart() {
         const pn = paintOf({ k });
         if (AI.ok() && AI.TK[k]) q.push(() => AI.warmTower(k, l, pn));
         else {
-          const flag = k === 'bar' || k === 'tank' || k === 'rear';
+          const flag = k === 'bar' || k === 'tank';
           for (let f = 0; f < (flag ? 8 : 1); f += 2) q.push(() => towerFrame(k, l, false, f, pn));
           if (k === 'bar') for (let f = 0; f < 8; f += 2) q.push(() => towerFrame(k, l, true, f, pn));
         }
@@ -96,7 +96,7 @@ function warmStart() {
   for (const w of waves.slice(0, 2)) for (const [k] of w) foe(k);
   if (has('bar')) for (const v of ['gi', 'gi_1', 'gi_2']) fig(v);
   if (has('tank')) fig('myt1');
-  if (has('rear')) for (const v of ['gi', 'gi_1', 'gi_2']) fig(v);
+  if (B.troop) for (const v of ['gi', 'gi_1', 'gi_2']) fig(v);
   if (has('dock')) fig('ally');
   turret(1);
   if ('squad' in B.cd) fig('squad');
@@ -104,7 +104,8 @@ function warmStart() {
   for (const w of waves.slice(2, 5)) for (const [k] of w) foe(k);
   tower(3);
   if (has('tank')) for (const v of ['myt2', 'myt3']) fig(v);
-  if (has('rear')) for (const v of ['smed', 'roham']) fig(v);
+  if (B.troop >= D.TROOP.med) fig('smed');
+  if (B.troop >= D.TROOP.storm) fig('roham');
   for (const w of waves.slice(5, 8)) for (const [k] of w) foe(k);
   tower(4);
   if (has('bar')) for (const v of ['gi4', 'gi4_1', 'gi4_2']) fig(v);

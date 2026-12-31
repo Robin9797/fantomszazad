@@ -17,11 +17,11 @@ Rajzfilmes katonai toronyvédő játék böngészőben, elsősorban telefonra. M
 
 - **5 pálya:** Zöld völgy, Olajmező, Romváros, Reptér és Buldó erődje, három nehézségi fokozattal és végtelen móddal
 - **Kiképzés:** gyakorlópálya, amely lépésről lépésre megtanítja az alapokat
-- **13 torony**, mindegyik négy szinttel: laktanya, gépágyú, rakétavető, radarállomás, dróndokk, lángszóró, fagyágyú, aknarakó, hátsó tábor, tank, Tesla-torony, sínágyú, műholdlézer
+- **12 torony**, mindegyik négy szinttel: laktanya, gépágyú, rakétavető, radarállomás, dróndokk, lángszóró, fagyágyú, aknarakó, tank, Tesla-torony, sínágyú, műholdlézer
 - **3 hős:** Sólyom százados, Bika őrmester és Szikra hadnagy, saját képességgel és cserélhető felszereléssel
-- **26 ellenség**, köztük repülők, járművek és főellenségek
+- **28 ellenség**, köztük repülők, járművek és főellenségek
 - **6 időjárás**, mindegyik mást segít és mást nehezít
-- **Bázis**, kártyák, erősítések és párbajok
+- **Bázis** hat épülettel, **Csillagút** 45 csillaggal, kártyák, erősítések és párbajok
 
 ## Hogyan kell játszani
 

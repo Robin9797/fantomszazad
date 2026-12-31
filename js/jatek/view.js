@@ -373,6 +373,7 @@ const VEH = {
   tank: 'tank',
   apc: 'apc',
   plane: 'plane',
+  cargo: 'plane',
   gen: 'gen'
 };
 // st: { w: megtett út, a: támadás óta eltelt idő, m: közelharc, d: halál 0..1 }
@@ -700,7 +701,9 @@ function events() {
       puff(t.x + dx, t.z, h, 3, 0.5, '#e8e2d6', 0.4);
       snd('gren');
     } else if (e.k === 'march') {
-      puff(e.t.x, e.t.z + 0.4, 0.1, 5, 0.6, '#e8d8b0', 0.5);
+      puff(e.x, e.z + 0.2, 0.1, 7, 0.7, '#e8d8b0', 0.6);
+      word(e.x - 0.6, e.z, 1.7, 'INDULÁS!', '#c8f07a', 0.42);
+      snd('dash');
     } else if (e.k === 'boom') {
       boom(e.x, e.z, e.y || 0, e.r * 0.85, e.big);
       snd('boom');
@@ -709,6 +712,7 @@ function events() {
       count('kills', 1);
       snd('coin');
       if (q.k === 'plane') count('planes', 1);
+      if (q.k === 'cargo') toast(B.esc ? `<b>Lelőtted!</b>Még ${B.esc} gép jár vissza.` : '<b>Lelőtted!</b>Tiszta az ég, több gép nem jön vissza.');
       if (q.k === 'yeti') count('yetis', 1);
       if (q.k === 'buldo2') {
         count('final', 1);
@@ -725,7 +729,7 @@ function events() {
         if (G2.on && P.length < 260) pt('soul', q.x, q.z, 0.5, { vy: 0.75, l: 1.5, s0: 0.3, s1: 0.3 });
       }
       else {
-        const big = q.k === 'tank' || q.k === 'plane' || q.k === 'gen' || q.E.boss;
+        const big = q.k === 'tank' || q.k === 'plane' || q.k === 'cargo' || q.k === 'gen' || q.E.boss;
         boom(q.x, q.z, q.E.kind === 'air' ? 1.3 : 0.1, big ? 1.5 : 0.8, big);
         snd('boom');
         bits(q.x, q.z, q.E.kind === 'air' ? 1.4 : 0.5, big ? 16 : 8, ['#5a6472', '#d23a2a', '#39404b', '#ffc928'], 4.5, 0.15);
@@ -847,8 +851,16 @@ function events() {
     } else if (e.k === 'takeoff') {
       jets.push({ up: 1, x: q.x, z: q.z, t: 0 });
       snd('jet');
-      toast('<b>Felszállt!</b>Mindjárt ejtőernyősök jönnek az út közepére.');
+      toast(
+        B.lastWave()
+          ? '<b>Felszállt!</b>Mindjárt visszafordul, és elit katonákat dob!'
+          : '<b>Felszállt!</b>Minden hullámban visszajön, egyre erősebb csapattal. A levegőben is lelőheted!'
+      );
       hurtHud();
+    } else if (e.k === 'airdrop') {
+      snd('jet');
+      word(q.x, q.z, 3, e.last ? 'ELITEK!' : 'UGRÁS!', e.last ? '#ff7a5a' : '#ffe25a', 0.6);
+      if (e.last) toast('<b>Elit ejtőernyősök!</b>A felszállt gépek Buldó legjobbjait dobják le.');
     } else if (e.k === 'flyby') {
       jets.push({ fly: 1, x: e.x, z: e.z, t: -0.55 });
       snd('jet');
@@ -1342,7 +1354,7 @@ function drawTower(t) {
     sq = age < 1 ? 0.45 + 0.55 * age + Math.sin(age * Math.PI) * 0.22 : 1,
     aiT = AI.on && G2.on && AI.TK[t.k],
     open = t.k === 'bar' && t.door > 0,
-    fr = t.k === 'bar' || t.k === 'tank' || t.k === 'rear' ? (Math.floor(time * 5) % 4) * 2 : 0; // lobogó zászló: négy fázis
+    fr = t.k === 'bar' || t.k === 'tank' ? (Math.floor(time * 5) % 4) * 2 : 0; // lobogó zászló: négy fázis
   if (aiT) AI.tower(t, x, y, sq, pn);
   else {
     const c = towerFrame(t.k, t.l, open, fr, pn);
@@ -1440,7 +1452,7 @@ const campfire = n => () => {
   DR.F(`M-7 -3Q-9 -16 ${1 + s * 0.5} -28Q9 -14 7 -3Q0 0 -7 -3Z`, '#ffe25a');
 };
 // a forgó felső rész: irányonként egyszer kirajzolva (balra a jobb oldali kép tükrözve), a mozgó részletek élőben
-const NOTT = { bar: 1, tank: 1, rear: 1, dock: 1 },
+const NOTT = { bar: 1, tank: 1, dock: 1 },
   FIXD = { tesla: 1, sat: 1 };
 // egy felső rész képe (n: irány negyvened félkörben, kk: hátrarúgás 0-2, emp: üres cső, hot: túlpörög, sp: forgó cső)
 const turFrame = (k, l, n, kk, emp, hot, sp, pn) =>
@@ -1534,8 +1546,8 @@ const sackPic = () => {
   DR.X('M-9 -19H9', 3, '#6b4422', 3.4);
   DR.O(DR.E(0, 3, 9), '#ffc83a', { w: 2.6, x: 2, y: 2, h: 0 });
 };
-const SHR = { plane: 1.45, gen: 0.78, yeti: 0.5, buldo2: 0.44, jumbo: 1.6, fort: 1.6, raider: 0.5 },
-  BARY = { plane: 1.7, gen: 2.15, jumbo: 2.15, fort: 3, yeti: 1.85, buldo2: 1.75, raider: 2.1 };
+const SHR = { plane: 1.45, cargo: 1.2, gen: 0.78, yeti: 0.5, buldo2: 0.44, jumbo: 1.6, fort: 1.6, raider: 0.5 },
+  BARY = { plane: 1.7, cargo: 3.4, gen: 2.15, jumbo: 2.15, fort: 3, yeti: 1.85, buldo2: 1.75, raider: 2.1 };
 // köd: az ellenség csak a tornyok és a saját emberek közelében látszik rendesen (0: rejtve, 1: látszik)
 function fogA(e, dt) {
   const on = B.wx && B.wx.W.first && !e.E.hero;
@@ -1647,7 +1659,7 @@ function drawEnemy(e, dt) {
     c = pose(lookE(e), { w: e.s, mv: e.mv && !(e.stun > 0), a: e.atk, m: e.mel, i: e.id, u: wu }),
     veh = VEH[e.k],
     r = veh ? Math.sin(e.a) * 0.22 * (f ? -1 : 1) : 0,
-    yy = air ? y - cam.u * (1.4 + Math.sin(time * 3 + e.id) * 0.07) : y;
+    yy = air ? y - cam.u * ((e.k === 'cargo' ? 2.1 : 1.4) + Math.sin(time * 3 + e.id) * 0.07) : y;
   e.spr = c;
   e.sf = f;
   const hid = fogA(e, dt);
@@ -2294,7 +2306,7 @@ function render(dt) {
             ? 1.7
             : e.E.hero
               ? 0.9
-              : e.k === 'plane'
+              : e.k === 'plane' || e.k === 'cargo'
                 ? 1.3
                 : e.k === 'yeti' || e.k === 'gen'
                   ? 0.9

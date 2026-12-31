@@ -578,3 +578,200 @@ button.arm.poor {
 .level .on .st3 {
   color: #8a5a1c;
 }
+/* ---- mennyire jó a hely a toronynak: pötty az építőgyűrűn ---- */
+#rad .ft::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: #ffc83a;
+}
+#rad .ft2::after {
+  background: #6fdc4a;
+}
+#rad .ft0::after {
+  background: #f0563c;
+}
+#info em.fw1 {
+  color: #ffd86a;
+}
+#info em.fw0 {
+  color: #ff9d8c;
+}
+#info .ic {
+  vertical-align: -2px;
+}
+.pcn {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.pcn i {
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.2;
+  border-radius: 8px;
+  padding: 4px 9px;
+  background: #3f5f22;
+  color: #e8ffd0;
+}
+.pcn .c {
+  background: #6b2f24;
+  color: #ffdccf;
+}
+.pcn b {
+  color: inherit;
+  margin-right: 3px;
+}
+/* felszállt gépek száma a csatában */
+.stat #esb[hidden] {
+  display: none;
+}
+.stat #esb {
+  color: #ffb09c;
+}
+.stat #esb .ic {
+  width: 24px;
+  height: 24px;
+}
+/* ---- Csillagút ---- */
+#road {
+  left: calc(16px + var(--sl));
+  bottom: calc(12px + var(--sb));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 4px 14px 6px 10px;
+  color: #fff3c8;
+}
+#road[hidden] {
+  display: none;
+}
+#road .ic,
+.rdn .ic,
+.rd em .ic {
+  color: #ffc83a;
+}
+#road b {
+  font-size: 20px;
+}
+#road small {
+  font-size: 14px;
+}
+.pc.road {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.rdh {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rdh p {
+  margin: 0;
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.rdn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+.rdn b {
+  font-size: 34px;
+  color: var(--gold);
+}
+.rdl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 2px 14px;
+  font-size: 13px;
+}
+.rdl b {
+  float: right;
+  margin-left: 8px;
+}
+.rdt {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 2px 10px;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+.rd {
+  position: relative;
+  flex: 0 0 138px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  text-align: center;
+  padding: 18px 8px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: linear-gradient(color-mix(in srgb, var(--q) 55%, #5d4531), color-mix(in srgb, var(--q) 25%, #2a1712));
+}
+.rd em {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-style: normal;
+  font-weight: 700;
+  background: var(--ink);
+  border-radius: 9px;
+  padding: 1px 9px 2px;
+}
+.rd .rdi {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-content: center;
+}
+.rd .rdi img {
+  height: 78px;
+  max-width: 116px;
+  object-fit: contain;
+}
+.rd b {
+  font-size: 14px;
+  line-height: 1.15;
+}
+.rd b .ic,
+.rd small .ic,
+.rd u .ic {
+  vertical-align: -4px;
+}
+.rd u {
+  text-decoration: none;
+  font-size: 13px;
+  color: #e6cfa0;
+}
+.rd button {
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+  padding: 4px;
+}
+.rd.got {
+  opacity: 0.55;
+}
+.rd.rdy {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
