@@ -431,7 +431,9 @@ function titleDraw() {
   g.save();
   g.translate(vw / 2, (-2 - (1 - drop) * 210) * u);
   g.scale(z, z);
-  g.drawImage(tLogo, -330 * u, 0, 660 * u, 240 * u);
+  // zömökebb képernyőn (iPad) kisebb felirat, hogy ne érjen a széléig
+  const lk = Math.min(1, vw / (706 * u));
+  g.drawImage(tLogo, -330 * u * lk, (1 - lk) * 70 * u, 660 * u * lk, 240 * u * lk);
   g.restore();
 }
 const live2 = (x, y, k, f) => {

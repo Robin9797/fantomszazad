@@ -18,7 +18,9 @@ let vw = 1,
   speed = 1,
   slow = 0,
   scene = 'title';
-const loc = e => (rotd ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]),
+// nagy képernyőn (táblagép, számítógép) ennyiszeresre nagyítva látszik az egész játék; telefonon 1
+let uiK = 1;
+const loc = e => (rotd ? [e.clientY / uiK, (innerWidth - e.clientX) / uiK] : [e.clientX / uiK, e.clientY / uiK]),
   rnd = a => (Math.random() - 0.5) * 2 * a,
   pickR = a => a[Math.floor(Math.random() * a.length)];
 // ---- kamera ---- u: képpont / pályaegység
@@ -49,7 +51,7 @@ function look(x, z, u, now) {
   }
 }
 let qf = 1; // képminőség-szorzó: lassú készüléken magától csökken
-const baseDpr = () => Math.min(vw > 1000 ? 1.5 : 2.5, devicePixelRatio || 1);
+const baseDpr = () => Math.min(vw * uiK > 1000 ? 1.5 : 2.5, devicePixelRatio || 1) * uiK;
 function fit() {
   uMin = Math.max(vw / (lvl.w * 2), vh / (lvl.h * 2));
   uDef = Math.max(uMin, Math.min(vh / 11.2, 80));
@@ -72,7 +74,7 @@ function canvasSize() {
 const probe = document.createElement('div');
 probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
 document.body.appendChild(probe);
-const view = { cut: 0, top: 0 };
+const view = { cut: 0, top: 0, w: 0, h: 0 };
 function barCut(ih, iw, sw, sh, top, ua) {
   const long = Math.max(sw, sh);
   if (!/iPhone/.test(ua) || ih <= iw || long < 780 || top > 0) return 0; // felső behúzással az oldal már maga kerüli ki a sávot
@@ -88,16 +90,20 @@ function viewSize() {
 // változott-e a látható méret az utolsó elrendezés óta
 const viewMoved = () => {
   const [w, h] = viewSize();
-  return Math.max(w, h) !== vw || Math.min(w, h) !== vh || rotd !== h > w;
+  return w !== view.w || h !== view.h;
 };
 function layout() {
   const [w, h] = viewSize();
+  view.w = w;
+  view.h = h;
   rotd = h > w;
-  vw = rotd ? h : w;
-  vh = rotd ? w : h;
+  uiK = Math.max(1, Math.min(1.6, Math.min(w, h) / 600));
+  vw = Math.ceil((rotd ? h : w) / uiK);
+  vh = Math.ceil((rotd ? w : h) / uiK);
   app.style.width = vw + 'px';
   app.style.height = vh + 'px';
   app.className = rotd ? 'rot' : '';
+  app.style.transform = uiK > 1 ? `scale(${uiK})${rotd ? ' rotate(90deg) translateY(-100%)' : ''}` : '';
   canvasSize();
   if (!lvl) return;
   fit();
@@ -284,6 +290,7 @@ const cache = new Map(),
     aval: [125, 110, 125, 35],
     man: [80, 130, 95, 24],
     lie: [150, 150, 95, 44],
+    lieb: [182, 165, 100, 56], // Vipera: nagy haj, köpeny, szablya
     flm: [32, 32, 32, 32],
     oil: [120, 60, 120, 60],
     apc: [125, 150, 125, 20],
@@ -396,7 +403,7 @@ function pose(k, st) {
   }
   if (st.d !== undefined) {
     const n = Math.min(13, Math.floor(st.d * 14));
-    return frameOf(k + 'd' + n, bx(k) === 'man' || k === 'viper' ? 'lie' : bx(k), () => DR.UNIT[k]({ d: n / 13, t: 1 }), k);
+    return frameOf(k + 'd' + n, k === 'viper' ? 'lieb' : bx(k) === 'man' ? 'lie' : bx(k), () => DR.UNIT[k]({ d: n / 13, t: 1 }), k);
   }
   if (st.u !== undefined) {
     const n = Math.min(4, Math.floor(st.u * 5));
@@ -554,7 +561,7 @@ function drawCoinF(dt) {
     const c = $('#csi').getBoundingClientRect(),
       a = cv.getBoundingClientRect(),
       r = $('#app').classList.contains('rot');
-    coinTo = r ? [c.top + c.height / 2 - a.top, a.right - c.left - c.width / 2, time] : [c.left + c.width / 2 - a.left, c.top + c.height / 2 - a.top, time];
+    coinTo = (r ? [c.top + c.height / 2 - a.top, a.right - c.left - c.width / 2] : [c.left + c.width / 2 - a.left, c.top + c.height / 2 - a.top]).map(q => q / uiK).concat(time);
   }
   const c = frameOf('coinfly', 'misc2', () => {
     DR.O(DR.E(0, 0, 13), '#ffc928', { w: 3.6, x: 4, y: 4, h: 0 });
@@ -708,7 +715,7 @@ function events() {
       } else if (q.E.hero) {
         s.duel.w++;
         count('duels', 1);
-        say(HQ, 'Vipera kiütve!');
+        say(HQ, 'Vipera kiütve! Nahát, a kötés alatt ép a szeme.');
         later(0.6, () => talk('viperEnd'));
       }
       if (q.E.kind === 'inf') {
@@ -1040,6 +1047,31 @@ function events() {
     } else if (e.k === 'beam') {
       e.t.kick = 2.2;
       snd('beam');
+    } else if (e.k === 'iced') {
+      const t = e.t;
+      snd('ice');
+      for (let i = 0; i < 14; i++) pt('flake', t.x + rnd(0.6), t.z, 0.4 + Math.random(), { vx: rnd(1.6), vy: 1 + Math.random(), g: 3, l: 0.7, s0: 0.12, s1: 0.03, c: '#e8fbff' });
+      if (!s.seen.wxIce) {
+        s.seen.wxIce = 1;
+        toast('<b>Befagyott egy tornyod!</b>Koppints rá párszor, és kiolvad.');
+      }
+    } else if (e.k === 'crack' || e.k === 'thaw') {
+      const t = e.t,
+        all = e.k === 'thaw';
+      t.ckT = time;
+      snd(all ? 'combo' : 'crack');
+      bits(t.x, t.z, 0.8, all ? 18 : 6, ['#ffffff', '#bff0fa', '#7fd0ea'], all ? 5 : 3, 0.12);
+    } else if (e.k === 'weed') {
+      bits(e.c.x, e.c.z, 0.4, 14, ['#a8743a', '#6b4422', '#e2b46a'], 4, 0.12);
+      num(e.c.x, e.c.z, 1, e.t, '#ffe25a');
+      snd('coin');
+    } else if (e.k === 'amb') {
+      if (Math.random() < 0.35) word(e.e.x + rnd(0.3), e.e.z, 1.2, 'MEGLEPI!', '#dff6ff', 0.3);
+    } else if (e.k === 'charge') {
+      arc([e.x, e.z, 0.5], [e.t.x, e.t.z, 1.35], 1.6);
+      word(e.t.x, e.t.z, 1.9, 'FELTÖLTVE!', '#ffe25a', 0.34);
+    } else if (e.k === 'spread') {
+      for (let i = 0; i < 4; i++) pt('fire', e.o.x + rnd(0.3), e.o.z, 0.2, { vy: 1.4, l: 0.4, s0: 0.2, s1: 0.03 });
     } else if (e.k === 'weather') {
       wxStart(e.w);
     } else if (e.k === 'bolt') {
@@ -1268,11 +1300,71 @@ function drawTower(t) {
     const n = Object.keys(t.sk).length;
     for (let i = 0; i < n; i++) DRstar(x + (i - (n - 1) / 2) * cam.u * 0.3, y + cam.u * 0.34, cam.u * 0.15);
   }
-  if (t.off > 0 && rf(0.3) && !paused) {
+  if (t.ice > 0) iceOn(t, x, y);
+  else if (t.chg > 0 && rf(0.25) && !paused) pt('star', t.x + rnd(0.4), t.z, 1 + Math.random(), { vy: 0.8, l: 0.35, s0: 0.12, s1: 0.03, c: '#ffe25a' });
+  if (t.off > 0 && !(t.ice > 0) && rf(0.3) && !paused) {
     pt('bit', t.x + rnd(0.5), t.z, 0.6, { vx: rnd(2), vy: 2, g: 8, l: 0.3, s0: 0.07, s1: 0.02, c: '#ffe25a' });
     if (rf(0.3)) puff(t.x, t.z, 0.7, 1, 0.6, '#4a4048', 0.8);
   }
 }
+// befagyott torony: jégtömb, minden koppintásra új repedéssel; fölötte a hátralévő koppintások
+const iceBlock = n => () => {
+  const b = 'M-60 20L-68 -32L-50 -96L-16 -122L24 -114L56 -86L67 -28L57 20L22 34L-28 34Z';
+  DR.F(b, '#a9e6f6', 0.62);
+  DR.F('M-60 20L-68 -32L-50 -96L-30 -70L-40 24Z', '#ffffff', 0.38);
+  DR.F('M24 -114L56 -86L67 -28L57 20L44 -20L38 -80Z', '#4fb4dc', 0.35);
+  DR.L('M-22 -84L2 -100M-26 -60L-8 -74', 4, '#ffffff');
+  DR.L(b, 4.5, INK);
+  DR.O('M-54 -90Q-40 -112 -16 -128Q6 -136 28 -120Q48 -110 60 -84Q48 -76 42 -88Q32 -74 24 -98Q10 -84 0 -108Q-12 -84 -22 -100Q-32 -76 -40 -92Q-46 -80 -54 -90Z', '#ffffff', { w: 3.4, x: 2, y: 5, h: 0 });
+  const cr = ['M-6 -40L-22 -20L-12 -4L-30 14', 'M-6 -40L16 -52L20 -74L38 -82', 'M-6 -40L14 -22L10 0L32 18', 'M-6 -40L-28 -52L-34 -72L-52 -78'];
+  for (let i = 0; i < n; i++) {
+    DR.L(cr[i], 5, '#2f7f9e');
+    DR.L(cr[i], 2.2, '#ffffff');
+  }
+};
+function iceOn(t, x, y) {
+  const n = Math.min(4, (t.ice0 || t.ice) - t.ice),
+    sh = t.ckT && time - t.ckT < 0.18 ? Math.sin((time - t.ckT) * 90) * cam.u * 0.05 : 0;
+  put(
+    frameOf('iceb' + n, 'tow', iceBlock(n)),
+    x + sh,
+    y,
+    0,
+    0,
+    1
+  );
+  const r = cam.u * 0.085,
+    by = y - cam.u * (1.52 + Math.abs(Math.sin(time * 4)) * 0.1);
+  for (let i = 0; i < t.ice; i++) {
+    g.beginPath();
+    g.arc(x + (i - (t.ice - 1) / 2) * r * 2.7, by, r, 0, TAU);
+    g.lineWidth = r * 0.55;
+    g.strokeStyle = INK;
+    g.stroke();
+    g.fillStyle = '#8fe4ff';
+    g.fill();
+  }
+}
+// ördögszekér: gubancos száraz bokor, kilógó ágakkal, benne egy érmével
+const weedPic = () => {
+  let tw = '',
+    ed = '';
+  for (let i = 0; i < 15; i++) {
+    const a = (i / 15) * TAU,
+      r = i % 3 ? 27 : 31,
+      c = (v, q) => (Math.cos(v) * q).toFixed(1) + ' ' + (Math.sin(v) * q).toFixed(1);
+    tw += `M${c(a, 20)}L${c(a + 0.22, r + 8)}M${c(a + 0.1, r)}L${c(a - 0.12, r + 6)}`;
+    ed += `${i ? 'L' : 'M'}${c(a, 26)}L${c(a + 0.2, 21)}`;
+  }
+  DR.L(tw, 6, INK);
+  DR.L(tw, 2.6, '#c08a48');
+  DR.O(ed + 'Z', '#8a5a2c', { w: 4, x: 4, y: 5, h: 0 });
+  const cu = 'M-20 -6Q-4 -24 12 -12Q22 2 6 12Q-12 18 -14 2Q-10 -10 4 -6Q12 0 2 6M-18 12Q-2 -2 18 -14M-6 22Q-4 0 -14 -18M16 14Q0 8 -4 -22M-22 2Q0 20 22 4';
+  DR.L(cu, 4.6, '#5a3618');
+  DR.L(cu, 2, '#dba65c');
+  DR.O(DR.E(7, 7, 7.5), '#ffc53a', { w: 2.6, flat: 1 });
+  DR.L('M7 3V11', 2, '#7a4d00');
+};
 function DRstar(x, y, r, c) {
   g.beginPath();
   for (let i = 0; i < 10; i++) {
@@ -1380,6 +1472,18 @@ const putU = (o, c, x, y, f, r) => {
 };
 const SHR = { plane: 1.45, gen: 0.78, yeti: 0.5, buldo2: 0.44, jumbo: 1.6, fort: 1.6, raider: 0.5 },
   BARY = { plane: 1.7, gen: 2.15, jumbo: 2.15, fort: 3, yeti: 1.85, buldo2: 1.75, raider: 2.1 };
+// köd: az ellenség csak a tornyok és a saját emberek közelében látszik rendesen (0: rejtve, 1: látszik)
+function fogA(e, dt) {
+  const on = B.wx && B.wx.W.first && !e.E.hero;
+  let see = 1;
+  if (on) {
+    const d = (o, r) => Math.hypot(o.x - e.x, o.z - e.z) < r;
+    see = B.tw.some(t => d(t, 4.2)) || B.df.some(o => !(o.dead > 0) && d(o, 3)) ? 1 : 0;
+  }
+  if (e.fa === undefined) e.fa = see;
+  e.fa += Math.max(-1.6 * dt, Math.min(3 * dt, see - e.fa));
+  return e.fa;
+}
 function drawEnemy(e, dt) {
   const x = sx(e.x),
     y = sy(e.z),
@@ -1482,6 +1586,13 @@ function drawEnemy(e, dt) {
     yy = air ? y - cam.u * (1.4 + Math.sin(time * 3 + e.id) * 0.07) : y;
   e.spr = c;
   e.sf = f;
+  const hid = fogA(e, dt);
+  if (hid < 0.96) {
+    g.globalAlpha = 0.1 + 0.9 * hid;
+    put(c, x, yy, f, r);
+    g.globalAlpha = 1;
+    return;
+  }
   putU(e, c, x + lg * cam.u, yy, f, r);
   if (e.hit < 0.06) flash(() => putU(e, c, x + lg * cam.u, yy, f, r));
   if (wu !== undefined) {
@@ -1812,7 +1923,7 @@ function render(dt) {
       put(frameOf('camp' + n, 'misc', campfire(n)), sx(m[1]), sy(m[2], 1.6), 0, 0, 1, 0.9);
       if (rf(0.06) && !paused) pt('puff', m[1], m[2], 2.2, { vx: 0.5, vy: 0.6, l: 1.8, s0: 0.14, s1: 0.26, c: '#6d625c' });
     });
-  for (const w of weeds) {
+  for (const w of B && B.wx && B.wx.W.weeds ? [] : weeds) {
     const x = ((w.x + time * w.v + lvl.w + 1) % (lvl.w * 2 + 2)) - lvl.w - 1,
       h = Math.abs(Math.sin(time * 2.2 * w.v + w.i)) * 0.35;
     add(w.z, () => {
@@ -1873,6 +1984,15 @@ function render(dt) {
         }
       })
     );
+    for (const c of B.weeds || [])
+      add(c.z, () => {
+        const h = Math.abs(Math.sin(c.t * 3.6)) * 0.4;
+        g.globalAlpha = Math.max(0, Math.min(1, c.t * 2, (7 - c.t) * 2));
+        shad(sx(c.x), sy(c.z), 0.46 - h * 0.25, 0.28);
+        put(frameOf('weedL', 'drone', weedPic), sx(c.x), sy(c.z, 0.45 + h), 0, c.t * 6, 1, 1.5);
+        g.globalAlpha = 1;
+        if (!paused && rf(0.25)) puff(c.x - 0.3, c.z, 0.1, 1, 0.4, '#e8c98a', 0.5);
+      });
     for (const c of B.crates)
       add(c.z, () => {
         const h = Math.max(0, 1 - c.t / 1.4) * 5,
@@ -2061,7 +2181,7 @@ function render(dt) {
   }
   if (B) {
     for (const e of B.en)
-      if (e.hp < e.max || e.E.boss)
+      if ((e.hp < e.max || e.E.boss) && !(e.fa < 0.6))
         bar(
           sx(e.x),
           sy(
@@ -2490,7 +2610,7 @@ function wxStart(k) {
   const W = D.WEATHER[k];
   wxK = k;
   el.hidden = false;
-  el.innerHTML = `${ic('wx_' + k, 24)}<b>${W.name}</b>`;
+  el.innerHTML = `${ic('wx_' + k, 24)}<b>${W.name}</b><i>i</i>`; // koppintásra: wxInfo (ui.js)
   toast(`<b>${W.name}!</b>${W.d}`);
   snd(k === 'rain' || k === 'storm' ? 'thunder' : 'wind0');
 }

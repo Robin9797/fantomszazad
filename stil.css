@@ -462,3 +462,29 @@ button.arm.poor {
 .node.tr em {
   top: 54px;
 }
+/* ---- a pálya leírása az indítóképernyőn, a térkép alján ---- */
+.lpb {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.lpb .need {
+  position: static;
+}
+.lpb .about {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: #2a1712e0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  text-align: left;
+}

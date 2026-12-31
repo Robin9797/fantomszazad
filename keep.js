@@ -84,12 +84,14 @@ async function cloudInit() {
     cloud.ref = db.doc('data/users/' + id + '/save');
     cloud.bak = db.doc('data/users/' + id + '/backup');
     cloud.old = db.doc('data/users/' + id + '/regi');
+    cloud.bt = db.doc('data/users/' + id + '/battle');
     let first = 1;
     cloud.ref.onSnapshot(
       q => {
         if (!first || q.metadata.fromCache) return;
         first = 0;
         cloudFirst(q.exists ? unbody(q.data()) : null);
+        battleFromCloud();
       },
       () => {
         cloud.st = 'none';
@@ -346,10 +348,198 @@ function refillPage() {
     toast('<b>Visszakaptad a haladásod!</b>Nézd meg a tornyaidat és a hőseidet is.');
   };
 }
-// ---- félbemaradt csata: minden hullám elején elteszi az állást ----
+// ---- félbemaradt csata ----
+// Két rétegben tárolja az állást: a hullám eleje (egyszerű adatok, frissült játékkal is betölthető) és mellette a csata pontos pillanata.
+// A pontos kép pár másodpercenként és az oldal elhagyásakor készül; újratöltés után magától oda tér vissza a játék.
+const SNAPV = 1, // növeld, ha a sim.js csatájának felépítése változik: a régi pontos képek helyett a hullám eleje töltődik be
+  SNAPT = 5000,
+  AUTOT = 30 * 60e3; // ennél régebbi csatába nem dob vissza magától, csak a térképen kérdez rá
+let bkBase = null, // a mostani hullám eleje
+  bkHold = 0, // a visszatérő ablak alatt nem ment
+  bkCloud = 0,
+  reg = { b: null, m: null };
+// ami a játék adataiból vagy a pályából való, azt nem másolja, csak hivatkozik rá
+function snapReg() {
+  if (reg.b === B) return reg.m;
+  const m = new Map(),
+    walk = (o, p) => {
+      if (!o || typeof o !== 'object' || m.has(o)) return;
+      m.set(o, p);
+      for (const k of Object.keys(o)) walk(o[k], p + '|' + k);
+    };
+  walk(B.paths, 'P');
+  walk(B.L, 'L');
+  walk(D, 'D');
+  reg = { b: B, m };
+  return m;
+}
+const snapSig = () => SNAPV + '.' + JSON.stringify([D.TOWERS, D.ENEMIES, D.SKILLS, D.LEVELS]).length;
+// az egész csata egy lapos listába: a közös hivatkozások (ki kire lő) is megmaradnak
+function snapPack(root, skip) {
+  const st = snapReg(),
+    ids = new Map(),
+    out = [];
+  const val = v => {
+    if (typeof v === 'number') return Number.isFinite(v) ? Math.round(v * 1e5) / 1e5 : { n: String(v) };
+    if (v === null || typeof v === 'string' || typeof v === 'boolean') return v;
+    if (typeof v !== 'object') return undefined;
+    if (st.has(v)) return { d: st.get(v) };
+    if (ids.has(v)) return { r: ids.get(v) };
+    const pr = Object.getPrototypeOf(v);
+    if (!(Array.isArray(v) || v instanceof Set || pr === Object.prototype || pr === null || v === root)) return undefined;
+    const i = out.length;
+    ids.set(v, i);
+    out.push(0);
+    if (Array.isArray(v) && Object.keys(v).length === v.length) out[i] = [1, v.map(q => (q = val(q)) === undefined ? null : q)];
+    else if (v instanceof Set) out[i] = [2, [...v].map(val)];
+    else {
+      const o = {};
+      for (const k of Object.keys(v)) {
+        if (v === root && skip.includes(k)) continue;
+        const q = val(v[k]);
+        if (q !== undefined) o[k] = q;
+      }
+      out[i] = [Array.isArray(v) ? 3 : 0, o];
+    }
+    return { r: i };
+  };
+  val(root);
+  return out;
+}
+function snapOpen(list) {
+  const root = { P: B.paths, L: B.L, D },
+    ob = list.map(([t]) => (t === 1 || t === 3 ? [] : t === 2 ? new Set() : {})),
+    val = v => {
+      if (!v || typeof v !== 'object') return v;
+      if ('n' in v) return Number(v.n);
+      if ('r' in v) return ob[v.r];
+      let o = root;
+      for (const k of v.d.split('|')) o = o[k];
+      if (!o) throw new Error('ismeretlen adat: ' + v.d);
+      return o;
+    };
+  list.forEach(([t, q], i) => {
+    if (t === 1) for (const v of q) ob[i].push(val(v));
+    else if (t === 2) for (const v of q) ob[i].add(val(v));
+    else for (const k in q) ob[i][k] = val(q[k]);
+  });
+  return ob[0];
+}
+const TRB = ['#hero', '#snipe', '#c-squad', '#c-air'];
+function battleSnap(far) {
+  if (scene !== 'battle' || !B || B.over || bkHold || (B.L.train && TR.i < 0)) return;
+  try {
+    const q = {
+      ...(bkBase || { id: B.L.id, E: B.L.endless ? 1 : 0, mode: B.lo.mode, deck: s.deck, wave: 0 }),
+      at: Date.now(),
+      sig: snapSig(),
+      now: { wave: B.wave, lives: B.lives },
+      time,
+      cam: [cam.tx, cam.tz, cam.tu],
+      speed,
+      tr: B.L.train ? { i: TR.i, t0: TR.t0, fast: TR.fast, hid: TRB.map(k => ($(k).hidden ? 1 : 0)) } : null,
+      snap: snapPack(B, ['R', 'L', 'paths', 'ev'])
+    };
+    lsSet(WKEY, q);
+    if (far || q.at - bkCloud > 20000) battleCloud(q);
+  } catch (e) {}
+}
+// a felhőbe is felkerül, mert az alkalmazás néha üríti a böngésző tárát
+function battleCloud(q) {
+  if (cloud.st !== 'ok' || !cloud.bt) return;
+  bkCloud = Date.now();
+  cloud.bt.set({ v: 1, at: q.at, json: q.off ? '' : JSON.stringify(q) }).catch(() => {});
+}
+async function battleFromCloud() {
+  if (!cloud.bt) return;
+  try {
+    const d = await cloud.bt.get(),
+      c = d.exists ? d.data() : null,
+      me = lsGet(WKEY);
+    if (!c || !c.json || (me && me.at >= c.at) || scene === 'battle') return;
+    lsSet(WKEY, JSON.parse(c.json));
+    if ((scene === 'title' || scene === 'map') && $('#modal').hidden && !battleAuto() && scene === 'map') {
+      askedB = 0;
+      battleAsk();
+    }
+  } catch (e) {}
+}
+setInterval(() => !paused && battleSnap(), SNAPT);
+document.addEventListener('visibilitychange', () => document.hidden && battleSnap(1));
+addEventListener('pagehide', () => battleSnap(1));
+const battleFind = q => (q && !q.off ? (q.id === 0 ? D.TRAIN : D.LEVELS.find(L => L.id === q.id)) : null),
+  battleOk = (q, L) => L && Date.now() - q.at < 432e5 && (L.id < 2 || s.stars[L.id - 1]);
+// indításkor: ha nemrég szakadt félbe egy csata, egyből oda; hamis, ha nincs ilyen
+function battleAuto() {
+  const q = lsGet(WKEY),
+    L = battleFind(q);
+  if (!battleOk(q, L) || !q.snap || Date.now() - q.at > AUTOT || (q.tries || 0) > 1) return false;
+  return battleResume(q, L);
+}
+// a pontos pillanat visszaállítása, szünettel: a koppintás a hangot is felébreszti
+function battleResume(q, L) {
+  if (!q.snap || q.sig !== snapSig() || (q.tries || 0) > 1) return false;
+  q.tries = (q.tries || 0) + 1;
+  bkHold = 1;
+  try {
+    s.mode = q.mode;
+    s.seen['start' + (L.id > 1 ? L.id : '')] = 1;
+    battle(L, q.E);
+    lsSet(WKEY, q);
+    const o = snapOpen(q.snap);
+    for (const k of Object.keys(B)) if (!['R', 'L', 'paths', 'ev'].includes(k)) delete B[k];
+    Object.assign(B, o);
+    timers = [];
+    time = q.time;
+    speed = q.speed;
+    $('#spd').classList.toggle('on', speed === 2);
+    look(q.cam[0], q.cam[1], q.cam[2], 1);
+    if (q.tr) {
+      TR.back(q.tr.i);
+      TR.t0 = q.tr.t0;
+      TR.fast = q.tr.fast;
+      TRB.forEach((k, i) => ($(k).hidden = !!q.tr.hid[i]));
+    }
+    if (B.wx) wxStart(B.wx.k);
+    hud();
+  } catch (e) {
+    bkHold = 0;
+    delete q.snap;
+    if (q.id) lsSet(WKEY, q);
+    else battleDrop();
+    menu();
+    return true;
+  }
+  bkBase = q.tw ? battleBase(q) : null;
+  paused = true;
+  $('#toast').classList.remove('on');
+  modal(
+    `<h2>Folytatjuk!</h2><p>${L.name}, ${B.wave ? B.wave + '. hullám, ' : ''}${B.lives} szív. Pontosan ott tart, ahol abbamaradt.</p><div class="row"><button class="big" id="b1">Vissza a csatába</button><button id="b0">Kilépés</button></div>`
+  );
+  $('#b1').onclick = () => {
+    unmodal();
+    bkHold = 0;
+    paused = false;
+    snd('horn');
+    music('fight');
+    if (B.pkO) perkAsk(B.pkO);
+  };
+  $('#b0').onclick = () => {
+    bkHold = 0;
+    unmodal();
+    battleDrop();
+    menu();
+  };
+  return true;
+}
+const battleBase = q => {
+  const o = { ...q };
+  for (const k of ['snap', 'sig', 'now', 'time', 'cam', 'speed', 'tr', 'tries']) delete o[k];
+  return o;
+};
 function battleKeep(n) {
   const L = B.L;
-  lsSet(WKEY, {
+  bkBase = {
     at: Date.now(),
     id: L.id,
     E: L.endless ? 1 : 0,
@@ -366,24 +556,35 @@ function battleKeep(n) {
     tw: B.tw
       .filter(t => !t.life)
       .map(t => ({ i: t.i, k: t.k, l: t.l, sk: Object.keys(t.sk).filter(k => t.sk[k]), pri: t.pri, r: t.men.length ? [t.rx, t.rz] : null }))
-  });
+  };
+  lsSet(WKEY, bkBase); // a pontos kép a képkocka után, külön lépésben készül hozzá
 }
-const battleDrop = () => lsSet(WKEY, null);
+// nincs mit folytatni: az időpont azért marad meg, hogy a felhőben lévő régebbi csata se jöjjön vissza
+function battleDrop() {
+  const me = lsGet(WKEY),
+    had = !me || !me.off;
+  bkBase = null;
+  if (!had) return;
+  const q = { at: Date.now(), off: 1 };
+  lsSet(WKEY, q);
+  if (!bkHold) battleCloud(q);
+}
 let askedB = 0;
 function battleAsk() {
   if (askedB) return;
   askedB = 1;
   const q = lsGet(WKEY),
-    L = q && D.LEVELS.find(L => L.id === q.id);
-  if (!L || Date.now() - q.at > 432e5 || !(L.id === 1 || s.stars[L.id - 1])) return battleDrop();
+    L = battleFind(q);
+  if (!battleOk(q, L) || (!q.snap && !q.tw)) return battleDrop();
+  const N = q.snap ? q.now : q;
   modal(
-    `<h2>Félbemaradt csata</h2><p>${L.name}, ${q.wave}. hullám, ${q.lives} élet. Folytatod?</p><div class="row"><button class="big" id="b1">Folytatom</button><button id="b0">Elvetem</button></div>`
+    `<h2>Félbemaradt csata</h2><p>${L.name}, ${N.wave ? N.wave + '. hullám, ' : ''}${N.lives} szív. Folytatod?</p><div class="row"><button class="big" id="b1">Folytatom</button><button id="b0">Elvetem</button></div>`
   );
   $('#b0').onclick = () => {
     battleDrop();
     unmodal();
   };
-  $('#b1').onclick = () => battleBack(q, L);
+  $('#b1').onclick = () => battleResume(q, L) || (q.tw ? battleBack(q, L) : (battleDrop(), unmodal()));
 }
 function battleBack(q, L) {
   const old = s.deck;
@@ -415,6 +616,7 @@ function battleBack(q, L) {
   B.tnt.forEach((t, i) => (t.on = q.tnt[i]));
   B.hero.x = B.hero.hx = q.h[0];
   B.hero.z = B.hero.hz = q.h[1];
-  lsSet(WKEY, q);
+  bkBase = battleBase(q);
+  lsSet(WKEY, bkBase);
   toast('<b>Folytatjuk!</b>A következő hullám mindjárt indul.');
 }

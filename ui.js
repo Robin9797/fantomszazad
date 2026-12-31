@@ -625,6 +625,11 @@ function tap(x, z) {
       B.bolt(c);
       return;
     }
+  for (const c of B.weeds || [])
+    if (near(c.x, c.z, 0.45) < Math.max(0.8, 30 / cam.u)) {
+      B.grab(c);
+      return;
+    }
   if (!$('#dodge').hidden && near(B.hero.x, B.hero.z, 0.5) < 1.6) {
     tryDodge();
     return;
@@ -654,6 +659,12 @@ function tap(x, z) {
     snd('ui');
     return;
   }
+  for (const t of B.tw)
+    if (t.ice > 0 && Math.min(near(t.x, t.z), near(t.x, t.z, 0.7)) < Math.max(1, 30 / cam.u)) {
+      close();
+      B.thaw(t);
+      return;
+    }
   if (!heroSel && !armed)
     for (let i = 0; i < B.gim.length; i++) {
       const q = B.gim[i],
@@ -796,6 +807,7 @@ $('#pau').onclick = () => {
   };
   $('#m3').onclick = () => {
     unmodal();
+    battleDrop();
     menu(lvl.id);
   };
   $('#m4').onclick = () => battle(lvl, B.L.endless);
@@ -805,6 +817,63 @@ $('#pau').onclick = () => {
     music('fight');
     e.target.textContent = s.nomusic ? 'Zene be' : 'Zene ki';
   };
+};
+// ---- időjárás-ablak ---- a jelvényre koppintva: melyik mit befolyásol; addig áll a csata
+function wxRows(W) {
+  const pc = v => Math.round(Math.abs(1 - v) * 100),
+    row = (k, n) => {
+      const [t, d] = D.WXINFO[k];
+      return `<li><b>${t.replace('{n}', n)}</b>${d.replace('{n}', n)}</li>`;
+    },
+    up = [],
+    dn = [];
+  if (W.clouds) up.push(row('clouds', W.charge));
+  if (W.weeds) up.push(row('weeds'));
+  if (W.first) up.push(row('first', W.first));
+  if (W.cryo) up.push(row('cryo', pc(W.cryo)));
+  if (W.fire > 1) up.push(row('fireUp', pc(W.fire)));
+  if (W.chain) up.push(row('chain'));
+  if (W.inf) up.push(row('inf', pc(W.inf)));
+  if (W.spd < 1) up.push(row(W.air ? 'ground' : 'spd', pc(W.spd)));
+  if (W.radar) up.push(row('radar'));
+  if (W.first) dn.push(row('hide'));
+  if (W.ice) dn.push(row('ice', W.ice));
+  if (W.range < 1) dn.push(row('range', pc(W.range)));
+  if (W.fire < 1) dn.push(row('fireDn', pc(W.fire)));
+  if (W.miss) dn.push(row('miss'));
+  if (W.air) dn.push(row('air', pc(W.air)));
+  return [up, dn];
+}
+function wxInfo(k) {
+  const now = B.wx && B.wx.k,
+    W = D.WEATHER[k],
+    [up, dn] = wxRows(W),
+    here = (B.L.weather || []).some(w => w[0] === k),
+    sub = k === now ? `Most ez tart, még kb. ${Math.max(1, Math.ceil(B.wx.t / D.PACE.speed / speed))} másodpercig` : here ? 'Ezen a pályán előfordulhat' : 'Ezen a pályán nem fordul elő';
+  modal(
+    `<div class="wh"><div><h2>${W.name}</h2><p>${sub}</p></div><div class="wt">${Object.keys(D.WEATHER)
+      .map(q => `<button data-w="${q}" class="${q === k ? 'on' : ''}${q === now ? ' now' : ''}" aria-label="${D.WEATHER[q].name}">${ic('wx_' + q, 28)}</button>`)
+      .join('')}</div></div><div class="wc"><ul class="up"><h3>Segít neked</h3>${up.join('')}</ul><ul class="dn"><h3>Nehezíti a dolgod</h3>${dn.join('') || '<li>Semmi, ez most neked kedvez.</li>'}</ul></div><div class="row"><button class="big" id="m1">Vissza a csatába</button></div>`,
+    'wxb'
+  );
+  document.querySelectorAll('.wt button').forEach(
+    b =>
+      (b.onclick = () => {
+        snd('ui');
+        wxInfo(b.dataset.w);
+      })
+  );
+  $('#m1').onclick = () => {
+    paused = false;
+    unmodal();
+  };
+}
+$('#wx').onclick = () => {
+  if (!B || B.over || paused || !B.wx) return;
+  snd('ui');
+  close();
+  paused = true;
+  wxInfo(B.wx.k);
 };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && B && !paused) $('#pau').onclick();
@@ -897,6 +966,7 @@ function talk(key, done) {
 let pkT = 0;
 function perkAsk(o) {
   if (!o.length) return true;
+  B.pkO = o; // újratöltés után is megkapja a választást
   pkT = performance.now() + 200;
   paused = true;
   close();
@@ -927,6 +997,7 @@ function perkAsk(o) {
           }
           unmodal();
           paused = false;
+          B.pkO = null;
           B.perk(b.dataset.k);
           toast(`<b>${D.PERKS[b.dataset.k].name}</b>${D.PERKS[b.dataset.k].d}`);
         })
@@ -948,6 +1019,39 @@ function tips() {
     if (!B.over) toast('<b>Tipp</b>Ami fölött sárga jel lebeg, azt is megkoppinthatod!');
   });
 }
+// jelölőkör és nyíl: q egy gomb, vagy [x, z] a pályán; ott a harmadik szám az emelés egységben, mert a rajzok a talppontjuk fölé nyúlnak
+function pointAt(q) {
+  const f = $('#finger');
+  if (!q) {
+    f.style.display = 'none';
+    return;
+  }
+  let x, y, w, h, br;
+  if (Array.isArray(q)) {
+    x = sx(q[0]);
+    y = sy(q[1], q[2]);
+    w = h = Math.max(74, cam.u * 2.3);
+    br = w;
+  } else {
+    // a gomb tényleges helye a képernyőn, visszaforgatva a játék fekvő képére
+    const r = q.getBoundingClientRect(),
+      a = app.getBoundingClientRect(),
+      X = r.left + r.width / 2,
+      Y = r.top + r.height / 2;
+    x = (rotd ? Y - a.top : X - a.left) / uiK;
+    y = (rotd ? a.right - X : Y - a.top) / uiK;
+    w = q.offsetWidth + 16;
+    h = q.offsetHeight + 16;
+    br = q.closest('#waves, #rad') ? w : 24;
+  }
+  f.style.display = 'block';
+  f.style.transform = `translate(${x}px,${y}px)`;
+  f.style.setProperty('--w', w + 'px');
+  f.style.setProperty('--h', h + 'px');
+  f.style.setProperty('--br', br + 'px');
+  f.classList.toggle('low', y - h / 2 < (x < 300 ? 128 : 74)); // fent a nyíl alulról mutat felfelé, bal felül a számlálók miatt hamarabb
+  return x;
+}
 function tutorial() {
   if (TR.on) return TR.tick();
   const f = $('#finger'),
@@ -964,13 +1068,13 @@ function tutorial() {
     t = '';
   const n = B.tw.length;
   if (n === 0 && !sel) {
-    p = lvl.pads[TPAD[0]];
+    p = [...lvl.pads[TPAD[0]], 0.25];
     t = 'Koppints ide, és építs tornyot';
   } else if (n === 1 && !sel && B.cash >= 70 && !wq && !B.wave) {
-    p = lvl.pads[TPAD[1]];
+    p = [...lvl.pads[TPAD[1]], 0.25];
     t = 'Jöhet még egy torony';
   } else if (n >= 1 && B.wave === 0 && !sel) {
-    p = (q => [q.x, q.z + 0.1])(wavePt(0));
+    p = $('#w0');
     t = wq ? '' : 'Koppints a koponyára';
   }
   if (!p) {
@@ -982,10 +1086,7 @@ function tutorial() {
     }
     return;
   }
-  const x = Math.max(108, sx(p[0])),
-    y = sy(p[1]);
-  f.style.display = 'block';
-  f.style.transform = `translate(${x}px,${y}px)`;
+  const x = pointAt(p);
   set(f.querySelector('span'), $('#toast').classList.contains('on') ? '' : t);
   f.classList.toggle('flip', x > vw * 0.6);
 }
@@ -1006,6 +1107,7 @@ function battle(L, endless) {
   B = new S.Battle(endless ? D.endlessLevel(L) : L, D.loadout(L.train ? TR.kit() : s));
   paused = false;
   for (const c of CM) $('#c-' + c).hidden = !(c in B.cd);
+  $('#hero').hidden = $('#snipe').hidden = false; // a kiképzés elrejti őket, és félbehagyva rejtve maradnának
   speed = 1;
   slow = 0;
   $('#spd').classList.remove('on');

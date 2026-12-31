@@ -188,7 +188,7 @@ function pics() {
       DR.UNIT[look]({ t: 1 });
     }, 260);
   };
-  G2.on ? face('viper', 'viper', '#b8e07a', '#4a7f3a', 3.3, 128, 448) : face('viper', 'viper', '#b8e07a', '#4a7f3a', 3.05, 122, 345);
+  face('viper', 'viper', '#d8c0f0', '#6a4a98', G2.on ? 2.5 : 2.95, 122, G2.on ? 322 : 345);
   face('cmdr', 'cmdr', '#d8e88a', '#7fa03a', 2.95, 118, 352);
   face('buldo', 'buldo', '#ffb07a', '#b8402a', 2.75, 116, 350);
   face('kv', 'buldokv', '#ffe0a8', '#c08040', 2.75, 112, 350);
@@ -209,7 +209,7 @@ function pics() {
       bike: [2.3, 146, 245],
       drone: [3, 150, 170],
       shield: [2.35, 134, 270],
-      viper: G2.on ? [1.95, 132, 266] : [2.3, 146, 266],
+      viper: G2.on ? [1.85, 128, 264] : [2.3, 146, 266],
       vulture: [1.05, 160, 190],
       heli: [1.35, 158, 185],
       spider: [1.1, 150, 252],
@@ -476,7 +476,7 @@ function levelPanel(L) {
   panel(
     'level',
     `${L.id}. ${L.name}`,
-    `<div class="lp"><canvas id="prev" width="640" height="350"></canvas><div class="mini">${[1, 2, 3].map(i => `<u class="${i <= best ? 'y' : ''}">${ic('star', 26)}</u>`).join('')}</div><div class="need ${ok ? 'ok' : ''}">${ic('card', 18)} Ajánlott kártyaszint: <b>${(nd + '').replace('.', ',')}</b> · a paklid: <b>${n1(dl)}</b></div>${s.best[L.id] ? `<div class="rec">Végtelen rekord: ${s.best[L.id]}. hullám</div>` : ''}</div><div class="lb"><div class="seg">${Object.keys(
+    `<div class="lp"><canvas id="prev" width="640" height="350"></canvas><div class="mini">${[1, 2, 3].map(i => `<u class="${i <= best ? 'y' : ''}">${ic('star', 26)}</u>`).join('')}</div><div class="lpb"><div class="need ${ok ? 'ok' : ''}">${ic('card', 18)} Ajánlott kártyaszint: <b>${(nd + '').replace('.', ',')}</b> · a paklid: <b>${n1(dl)}</b></div><p class="about">${L.text}</p></div>${s.best[L.id] ? `<div class="rec">Végtelen rekord: ${s.best[L.id]}. hullám</div>` : ''}</div><div class="lb"><div class="seg">${Object.keys(
       D.MODES
     )
       .map(
@@ -1226,6 +1226,7 @@ setTimeout(() => {
   applyHero();
   $('#hero').insertAdjacentHTML('afterbegin', `<img src="${pic.hero}" alt="">`);
   title();
+  battleAuto(); // frissítés vagy megszakadás után egyből vissza a csatába
   $('#load').remove();
   cloudInit();
   try {

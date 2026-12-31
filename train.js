@@ -1,13 +1,14 @@
 // ===== KIKÉPZÉS: lépésenként vezetett gyakorlópálya ===== (a pálya és a szövegek: data.js, TRAIN)
 // Egy lépés mezői:
 //   t: a szöveg kulcsa · read: olvasnivaló, a „Tovább” gomb viszi tovább · go(): belépéskor fut · ok(): igaz, ha a lépés kész
-//   at(): mire mutasson a karika ([x, z] a pályán vagy egy gomb) · pad, k: ide ez a torony épülhet · up: csak a rakétavető fejleszthető
+//   at(): mire mutasson a karika és a nyíl ([x, z, emelés] a pályán vagy egy gomb) · pad, k: ide ez a torony épülhet · up: csak a rakétavető fejleszthető
 //   skull: a hullám kézzel indítható · hero: a hős irányítható · ice: áll az idő, amíg a játékos meg nem csinálja · free: szabad kéz
 const TR = {
   on: false,
   i: -1,
   freeze: 0,
   t0: 0,
+  fast: 0, // a gyorsítógombot már kipróbálta
   st: () => TR.steps[TR.i] || {},
   free: () => !!TR.st().free,
   skull: () => !!TR.st().skull,
@@ -37,11 +38,18 @@ const TR = {
     $('#coach').hidden = true;
     if (!TR.on) return;
     document.body.classList.add('train');
+    TR.fast = 0;
     for (const q of ['#hero', '#snipe', '#c-squad', '#c-air']) $(q).hidden = true;
     look(0, 0, uMin, 1);
     later(0.5, () => TR.next(), 1);
   },
-  next() {
+  // újratöltés után: ugyanaz a lépés, de a belépéskor futó rész (hullám indítása, pénz) nélkül
+  back(i) {
+    document.body.classList.add('train');
+    TR.i = i - 1;
+    TR.next(1);
+  },
+  next(quiet) {
     TR.i++;
     const S0 = TR.steps[TR.i];
     close();
@@ -51,7 +59,7 @@ const TR = {
     TR.t0 = time;
     TR.show = '';
     if (!S0) return ($('#coach').hidden = true);
-    if (S0.go) S0.go();
+    if (S0.go && !quiet) S0.go();
     if (!S0.t) return ($('#coach').hidden = true);
     const A = D.HEROES[s.hero].ab,
       n = TR.steps.filter(q => q.t).length,
@@ -83,28 +91,12 @@ const TR = {
       TR.next();
       return TR.tick();
     }
-    const q = !sel && S0.at ? S0.at() : null;
-    if (!q) {
-      f.style.display = 'none';
-      return;
-    }
-    let x, y;
-    if (Array.isArray(q)) {
-      x = sx(q[0]);
-      y = sy(q[1]);
-    } else {
-      x = q.offsetWidth / 2;
-      y = q.offsetHeight / 2;
-      for (let e = q; e && e !== app; e = e.offsetParent) {
-        x += e.offsetLeft;
-        y += e.offsetTop;
-      }
-    }
-    f.style.display = 'block';
-    f.style.transform = `translate(${x}px,${y}px)`;
+    // nyitott építőgyűrűnél arra a gombra mutat, amelyiket most meg kell nyomni
+    pointAt(sel ? $('#rad button.hl') : S0.at ? S0.at() : null);
     set(f.querySelector('span'), '');
   },
   end() {
+    battleDrop();
     close();
     $('#finger').style.display = 'none';
     $('#coach').hidden = true;
@@ -117,7 +109,7 @@ const TR = {
     music('');
     snd('win');
     modal(
-      `<h2>Kész a kiképzés!</h2><ul class="tlst"><li>${pic.i_bar ? `<img src="${pic.i_bar}" alt="">` : ''}<span><b>Laktanya</b> a csomópontba: megállítja a gyalogosokat.</span></li><li><img src="${pic.i_rocket}" alt=""><span><b>Rakétavető</b> mellé: tömeg és páncél ellen.</span></li><li><img src="${pic.i_gun}" alt=""><span><b>Gépágyú</b>: futárok és repülők ellen.</span></li></ul>${first ? `<div class="pills"><span class="pill">${ic('money', 22)}+${D.TRAIN.prize}</span></div>` : ''}<div class="row"><button class="big" id="m1">${s.stars[1] ? 'Tovább' : 'Irány az első pálya!'}</button><button id="m2">Újra</button></div>`,
+      `<h2>Kész a kiképzés!</h2><ul class="tlst"><li>${pic.i_bar ? `<img src="${pic.i_bar}" alt="">` : ''}<span><b>Laktanya</b> a csomópontba: megállítja a gyalogosokat.</span></li><li><img src="${pic.i_rocket}" alt=""><span><b>Rakétavető</b> mellé: tömeg és páncél ellen.</span></li><li><img src="${pic.i_gun}" alt=""><span><b>Gépágyú</b>: futárok és repülő egységek ellen.</span></li></ul>${first ? `<div class="pills"><span class="pill">${ic('money', 22)}+${D.TRAIN.prize}</span></div>` : ''}<div class="row"><button class="big" id="m1">${s.stars[1] ? 'Tovább' : 'Irány az első pálya!'}</button><button id="m2">Újra</button></div>`,
       'wide'
     );
     party(3);
@@ -134,7 +126,7 @@ const TR = {
     s.trn = 2;
     save();
     modal(
-      `<h2>Új vagy itt?</h2><p>Dobos tábornok néhány perc alatt megmutatja az alapokat: a tornyokat, a hőst és a parancsokat. Később is megtalálod a térképen.</p><div class="row"><button class="big" id="m1">Jöhet a kiképzés!</button><button id="m2">Kihagyom</button></div>`
+      `<h2>Új vagy itt?</h2><p>Dobos tábornok néhány perc alatt megmutatja az alapokat: a tornyokat, a hőst és a parancsokat. A kiképzést később is megtalálod a térképen.</p><div class="row"><button class="big" id="m1">Jöhet a kiképzés!</button><button id="m2">Kihagyom</button></div>`
     );
     $('#m1').onclick = () => battle(D.TRAIN);
     $('#m2').onclick = () => {
@@ -163,17 +155,17 @@ const TR = {
       pad,
       k,
       go: () => purse(price(k, 0)),
-      at: () => pads[pad],
+      at: () => [...pads[pad], 0.25],
       ok: () => B.tw.some(q => q.k === k)
     }),
+    // az első látható koponya
+    skull = () => lvl.paths.map((_, i) => $('#w' + i)).find(q => !q.hidden),
+    // csak a lépés elején mutat rá, utána eltűnik
+    first = (q, n) => () => (time - TR.t0 < n ? $(q) : null),
     wave = (t, n) => ({
       t,
       skull: 1,
-      at: () => {
-        const w = lvl.paths.map((_, i) => $('#w' + i)).find(q => !q.hidden),
-          m = w && /translate\((.+?)px, ?(.+?)px\)/.exec(w.style.transform);
-        return m ? ground(+m[1], +m[2]) : null;
-      },
+      at: skull,
       ok: () => B.wave >= n
     }),
     // a legsűrűbb csoport közepe
@@ -207,7 +199,14 @@ const TR = {
     build('bar', 0, 'bar'),
     build('rocket', 1, 'rocket'),
     wave('wave1', 1),
-    { t: 'see1', ok: cleared(1) },
+    {
+      t: 'see1',
+      at: () => {
+        if (speed > 1) TR.fast = 1;
+        return TR.fast ? null : $('#spd');
+      },
+      ok: cleared(1)
+    },
     build('gun', 2, 'gun'),
     wave('wave2', 2),
     { t: 'see2', ok: cleared(2) },
@@ -217,7 +216,7 @@ const TR = {
       t: 'up',
       up: 1,
       go: () => purse(price('rocket', 1)),
-      at: () => pads[1],
+      at: () => [...pads[1], 0.4],
       ok: () => rocket().l > 1
     },
     {
@@ -252,7 +251,7 @@ const TR = {
       at: () => $('#snipe'),
       ok: () => B.hero.skill > 0 || !live(1).length
     },
-    { t: 'see4', hero: 1, ok: cleared(4) },
+    { t: 'see4', hero: 1, at: first('#snipe', 5), ok: cleared(4) },
     {
       t: 'many',
       hero: 1,
@@ -284,7 +283,7 @@ const TR = {
       },
       ok: () => B.cd.air > 0
     },
-    { t: 'see5', hero: 1, ok: cleared(5) },
+    { t: 'see5', hero: 1, at: first('#c-air', 5), ok: cleared(5) },
     { t: 'sum', read: 1, at: () => N },
     {
       t: 'last',

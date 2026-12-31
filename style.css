@@ -51,6 +51,7 @@ body {
   top: 0;
   overflow: hidden;
   container-type: size;
+  transform-origin: 0 0;
 }
 #app.rot {
   transform-origin: 0 0;
@@ -1811,18 +1812,6 @@ button.arm.poor {
     padding: 2px;
   }
 }
-@container (min-width:1100px) and (min-height:680px) {
-  #panel > *:not(.base),
-  .bcard,
-  .bb > span,
-  .bub,
-  .box,
-  .sk,
-  #dock,
-  #hres {
-    zoom: 1.28;
-  }
-}
 /* zsákmány felfedése */
 .wt {
   display: flex;
@@ -1918,16 +1907,122 @@ button.arm.poor {
 }
 #wx {
   position: absolute;
-  left: calc(10px + var(--sl));
-  top: calc(52px + var(--st));
+  right: calc(10px + var(--sr)); /* balra a hullámjelző van */
+  top: calc(64px + var(--st));
   display: flex;
   gap: 5px;
   align-items: center;
   background: var(--ink);
+  border: 0;
   border-radius: 18px;
-  padding: 3px 12px 3px 6px;
+  min-height: 38px;
+  padding: 4px 8px 4px 7px;
   font-size: 14px;
+  color: inherit;
+  text-shadow: none;
   box-shadow: inset 0 0 0 2px #6ac0ff;
+}
+#wx i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: #6ac0ff;
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+/* időjárás-ablak */
+.box.wxb {
+  width: min(760px, 100%);
+  padding: 12px 18px 14px;
+}
+.box.wxb h2 {
+  font-size: 32px;
+  line-height: 1;
+}
+.box.wxb p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+.wh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.wt {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+.wt button {
+  position: relative;
+  width: 50px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.6;
+}
+.wt button.on {
+  opacity: 1;
+  outline: 3px solid #6ac0ff;
+}
+.wt button.now::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: #7be04a;
+}
+.wc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: left;
+}
+.wc ul {
+  list-style: none;
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-radius: 12px;
+  background: var(--ink);
+  border-top: 5px solid #7be04a;
+}
+.wc .dn {
+  border-top-color: #ff6a4a;
+}
+.wc h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #a6f07a;
+}
+.wc .dn h3 {
+  color: #ff9a80;
+}
+.wc li {
+  margin-top: 5px;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+.wc li b {
+  display: block;
+  font-size: 16px;
+  color: var(--gold);
+}
+.box.wxb .row {
+  margin-top: 10px;
 }
 /* párbeszéd, párbaj, kártyák */
 #dlg {
@@ -2521,22 +2616,63 @@ button.arm.poor {
 #finger:before {
   content: '';
   position: absolute;
-  width: 74px;
-  height: 74px;
-  margin: -37px;
+  box-sizing: border-box;
+  left: calc(var(--w) / -2);
+  top: calc(var(--h) / -2);
+  width: var(--w);
+  height: var(--h);
   border: 5px solid var(--gold);
-  border-radius: 50%;
+  border-radius: var(--br);
   box-shadow:
     0 0 0 3px var(--ink),
     inset 0 0 0 3px var(--ink);
   animation: pu 1s infinite;
+}
+#finger i {
+  position: absolute;
+  left: -25px;
+  top: calc(var(--h) / -2 - 62px);
+  width: 50px;
+  height: 56px;
+  animation: bob 0.7s infinite;
+}
+#finger svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#finger path {
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+#finger.low i {
+  top: calc(var(--h) / 2 + 6px);
+}
+#finger.low svg {
+  transform: rotate(180deg);
+}
+#finger.low i {
+  animation-name: bobup;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes bobup {
+  50% {
+    transform: translateY(12px);
+  }
 }
 #finger span:empty {
   display: none;
 }
 #finger span {
   position: absolute;
-  left: 50px;
+  left: calc(var(--w) / 2 + 12px);
   top: -19px;
   background: #fffaf0;
   color: var(--ink);
@@ -2548,7 +2684,7 @@ button.arm.poor {
 }
 #finger.flip span {
   left: auto;
-  right: 50px;
+  right: calc(var(--w) / 2 + 12px);
 }
 @keyframes pu {
   50% {

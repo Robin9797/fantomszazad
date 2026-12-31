@@ -40,6 +40,7 @@
   };
   // ---- fej ----
   function face(o, p, hit) {
+    if (o.vip) return VIP.head(o, p, hit);
     const s = o.skin,
       T = p.t || 0,
       dead = p.d !== undefined,
@@ -251,6 +252,7 @@
     g.rotate((wk ? 0.08 + sw * cw * 0.05 : 0) + (p.m ? hit * 0.24 : -hit * 0.12) - U * 0.18);
     g.translate(0, 18);
     const fl = (a, m) => Math.sin(T * a) * m + (wk ? 7 : 0);
+    if (o.vip) VIP.back(T, wk, hit, U);
     if (o.scarf) {
       const f = fl(9, 4);
       O(`M-6 -46Q-26 ${-50 - f} -47 ${-38 - f}L-40 ${-29 - f * 0.6}L-50 ${-17 - f}Q-26 ${-22 + f * 0.3} -6 -34Z`, o.scarf, { x: 2, y: 6, h: 0 });
@@ -284,8 +286,9 @@
       gx = 7 - (p.m ? 0 : hit * 9) - U * 6,
       gy = -29 - U * 8,
       H = (x, y) => [gx + (x * Math.cos(gr) - y * Math.sin(gr)) * WS, gy + (x * Math.sin(gr) + y * Math.cos(gr)) * WS],
-      h1 = H(17, 1),
-      h2 = H(-5, 5);
+      vh = o.vip ? VIP.hand(p, wk, sw, br, hit) : 0, // Vipera egy kézzel vív, a másik a csípőjén
+      h1 = vh || H(17, 1),
+      h2 = vh ? [-19, -17 + (wk ? sw * 1.5 : 0)] : H(-5, 5);
     const arm = (x, y, h, c, bx, by) => X(`M${x} ${y}Q${(x + h[0]) / 2 + bx} ${(y + h[1]) / 2 + by} ${h[0]} ${h[1]}`, 10, c, 6.6);
     const fist = (h, c) => {
       O(E(h[0], h[1], 6.8, 6.4), c, { w: 3, x: 2.4, y: 2.4, h: 0 });
@@ -306,6 +309,7 @@
       L('M-15 -46L13 -20', 4.6, o.bando2 ? '#4a2a30' : '#7a5232');
       for (let i = 0; i < 4; i++) at(-10 + i * 6, -41 + i * 5.6, () => F(RR(-1.6, -4, 3.4, 8, 1.4), '#ffc83a'), -0.72);
     }
+    if (o.vip) VIP.torso();
     if (o.cant) O(E(-15, -17, 6.5, 7), '#8a7a4a', { w: 2.6, x: 2, y: 2, h: 0 });
     if (o.gren) {
       O(E(11, -37, 4.4, 5), '#6f8a2c', { w: 2.2, x: 2, y: 2, h: 0 });
@@ -342,14 +346,17 @@
       0,
       -45,
       () => {
-        g.translate(0, 45 + (wk ? Math.abs(sw) * 1.6 : -br * 0.8));
+        g.translate(0, 45 - (o.vip ? 6 : 0) + (wk ? Math.abs(sw) * 1.6 : -br * 0.8));
         face(o, p, hit);
       },
       (wk ? -0.05 * sw : br * 0.012) + (p.m ? hit * 0.08 : -hit * 0.04) + U * 0.08
     );
     if (o.scarf) O('M-14 -47Q4 -36 21 -47L18 -37Q4 -28 -12 -37Z', o.scarf, { w: 3, x: 4, y: 3, h: 0 });
     // fegyver: a régi rajzokból, nagyobb méretben
-    if ((o.gun !== 'none' || o.gunf) && (!o.shield || p.m)) {
+    if (o.vip) {
+      if (p.m) VIP.slash(A);
+      at(vh[0], vh[1], VIP.saber, vh[2], 1.02);
+    } else if ((o.gun !== 'none' || o.gunf) && (!o.shield || p.m)) {
       const id = '__w',
         was = LOOK[id];
       LOOK[id] = { ...o, onlyGun: 1, big: 1, thin: 0, shield: 0 };
@@ -391,14 +398,15 @@
       );
     } else if (o.gun !== 'mug') fist(h1, glove);
     // közelebbi kar, vállvédő, karjelvény
-    arm(-14, -40, h2, o.body, -7, 6);
+    arm(-14, -40, h2, o.body, vh ? -17 : -7, vh ? 0 : 6);
     fist(h2, glove);
     const pd = o.pad || (o.spike ? '#6d6676' : 0);
-    if (pd) {
+    if (o.vip) VIP.pad();
+    else if (pd) {
       body('M-26 -35Q-27 -52 -13 -52Q-2 -51 -4 -36Q-14 -31 -26 -35Z', pd, 'M-10 -56Q-7 -42 -14 -30H2V-56Z', 'M-23 -40Q-22 -48 -15 -49Q-20 -44 -19 -39Z', 3);
       if (o.spike) O('M-21 -49l1 -11l8 8Z', '#e8e2ea', { w: 2.2, flat: 1 });
     }
-    if (o.badge) O('M-20 -44h10v7l-5 5l-5 -5Z', o.badge, { w: 2.2, x: 2, y: 2, h: 0 });
+    if (o.badge && !o.vip) O('M-20 -44h10v7l-5 5l-5 -5Z', o.badge, { w: 2.2, x: 2, y: 2, h: 0 });
     g.restore();
   }
   // fej és segédformák a tornyokhoz: a fej közepe a (0,0)
@@ -422,7 +430,7 @@
   DR.man = (k, p) => (G2.on ? fig(k, p) : old(k, p));
   for (const k of Object.keys(LOOK)) {
     const u = UNIT[k];
-    if (!u || k === 'viper') continue;
+    if (!u) continue;
     if (/^(ski|yeti|buldo2|smed|roham)$/.test(k)) continue; // ezek a DR.man-en át rajzolnak
     UNIT[k] = p => (G2.on ? fig(k, p) : u(p));
   }

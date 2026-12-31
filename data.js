@@ -440,7 +440,7 @@
       kind: 'inf',
       r: 0.36,
       hero: 1,
-      d: 'Buldó jobbkeze, Sólyom régi riválisa. A közelében gyorsabbak a zsoldosok.'
+      d: 'Buldó jobbkeze, Sólyom örök második riválisa. Olyan hangosan vezényel, hogy a közelében gyorsabbak a zsoldosok.'
     },
     boss: {
       name: 'Buldó',
@@ -603,7 +603,7 @@
       boss: 1,
       face: 'viper',
       drops: 'merc',
-      d: 'Vipera óriáshelikoptere. Zsoldosokat dob le, és tornyokat bénít.',
+      d: 'Vipera zsákmányolt óriáshelikoptere. Zsoldosokat dob le, és tornyokat bénít.',
       tip: 'Repül, ezért a katonák nem érik el. Sok gépágyú, dróndokk és radar kell.'
     },
     spider: {
@@ -733,15 +733,15 @@
     txt: {
       hello: 'Üdv a kiképzőtáborban, százados! Az ellenség balról jön, két úton. Ha eléri jobbra a bázist, szívet veszítünk.',
       node: 'Ez a hely aranyat ér: itt fut össze a két út. Aki a csomópontot tartja, mindkét utat tartja.',
-      bar: 'Építsen ide laktanyát! A három katonája megállítja a gyalogosokat.',
-      rocket: 'Akit a katonák megfognak, az egy kupacban áll. Oda kell a rakéta: lassú, de egyszerre sokat talál el.',
+      bar: 'Építsen ide laktanyát! A három katonája megállítja a gyalogos egységeket.',
+      rocket: 'Akiket a katonák megfognak, azok egy kupacban állnak. Oda kell a rakéta: lassú, de egyszerre sokat talál el.',
       wave1: 'Koppintson a koponyára: megmutatja, kik jönnek. Még egy koppintás, és indul a hullám.',
-      see1: 'Figyelje: a katonák feltartják őket, a rakéta a tömegbe vág. Jobb felül gyorsíthat.',
-      gun: 'Szép munka! Most egy gépágyú: gyorsan lő, jó a futárok ellen, és repülőt is ér. A rakéta repülőre nem tud lőni.',
+      see1: 'Figyelje: a katonák feltartják őket, a rakéta a tömegbe vág. Jobb felül, a két nyíllal gyorsíthat.',
+      gun: 'Szép munka! Most egy gépágyú: gyorsan lő, jó a futárok ellen, és repülőket is eléri. A rakéta repülő egységre nem tud lőni.',
       wave2: 'Drónok és futárok jönnek. Indítsa a hullámot!',
       see2: 'A drón átrepül a katonák fölött. Őt csak a gépágyú és a hős éri el.',
       wave3: 'Pajzsosok! A gépágyú lövéseinek csaknem a fele lepattan a páncélról. A rakéta átüti. Indítsa a hullámot!',
-      see3: 'Nézze az életcsíkjukat: a rakéta nagyot harap belőle, a gépágyú csak apránként rágja.',
+      see3: 'Nézze az életcsíkjukat: a rakéta nagyot harap belőle, a gépágyú csak apránként.',
       up: 'Páncél ellen jól jön egy erősebb rakéta. Koppintson a rakétavetőre, aztán kétszer a nyílra!',
       hero: 'Ő a hősünk. Koppintson az arcképére, aztán az útra, a katonák mögé!',
       jeep: 'Terepjáró közeledik. Páncélja van, és a gyalogságon is átgázol. Készüljön!',
@@ -780,7 +780,7 @@
       cash: 280,
       w: 19,
       h: 10.4,
-      text: 'Buldó ezredes zsoldosai a hídfőnk felé tartanak. Tartsd a völgyet!',
+      text: 'Buldó ezredes zsoldosai a hídfőnk felé tartanak. Védd a völgyet!',
       paths: [
         [
           [-20.5, -3.4],
@@ -1424,7 +1424,7 @@
       tpad: [4, 8],
       need: 4,
       up: { easy: 2.4, norm: 2.25, hard: 2.7 },
-      lastText: 'Berta gurul!',
+      lastText: 'Berta begurul!',
       animal: 'bunny',
       hp: 1.12,
       bonus: [20, 7],
@@ -1662,7 +1662,7 @@
       cash: 480,
       w: 19,
       h: 10.4,
-      text: 'Itt lakik Buldó. Fagy, falak és egy jeti, aki rossz szerződést írt alá. Fejezzük be!',
+      text: 'Itt lakik Buldó. Fagyás, jégcsapok és egy jeti, aki rossz szerződést írt alá. Végezzük ki!',
       weather: [
         ['snow', 0.3],
         ['wind', 0.12]
@@ -1907,28 +1907,28 @@
     leak: ['Hé! A kávém!', 'Ki engedte ezt át?', 'Ez a széf felé megy!'],
     mid: ['Szép munka, fiúk!', 'Tartsátok a vonalat!', 'Ezt beírom a naplóba.'],
     hero: ['Úton vagyok.', 'Értettem.', 'Fedezzetek!'],
-    snipe: ['Megvan.', 'Egy lövés elég.'],
+    snipe: ['Talált.', 'Egy lövés talált.'],
     dodge: ['Lassú vagy!', 'Majdnem!', 'Ezt neked!'],
     ouch: ['Au!', 'Ez fájt…'],
-    viper: ['Gyávák! Utánam!', 'Hol van az a sálas?'],
-    viperHit: ['Kitérni sem tudsz?', 'Rozsdásodsz, Sólyom!'],
-    viperWin: ['Ennyi volt, Sólyom?'],
+    viper: ['Utánam, futólépés!', 'Hol van az a sálas?', 'Foglyot nem ejtünk, csak zsákmányt!'],
+    viperHit: ['Fél szemmel is eltalállak!', 'Rozsdásodsz, Sólyom!', 'Ezt nem tanítják az akadémián!'],
+    viperWin: ['Végre! ELSŐ vagyok!', 'Írják be a naplóba: győztem!'],
     bunny: ['Ropp-ropp.', 'Hopp!', '…?!'],
     penguin: ['Kvak!', 'Kvaa?', 'KVAK!'],
     jumbo: ['Berta, taposs a gázra!', 'Kérem, kapcsolják be az öveiket!'],
     jumboHurt: ['Berta most dühös lett!'],
-    fort: ['Tűz! Mind a két ágyú!', 'Ez a vár GURUL!'],
+    fort: ['Tűz! Mind a két ágyú!', 'Ez az erőd GURUL!'],
     fortHurt: ['Ezt a falat tavaly meszeltettem!'],
     buldo2Hit: ['Ezt az autómért kaptad!', 'Villáskulcs, a legjobb barátom!'],
-    buldo2Win: ['Ki a főnök?!'],
+    buldo2Win: ['Na, ki a főnök?!'],
     sheep: ['Bee!', 'Beee?', 'BEE!!'],
     camel: ['Mrrrgh.', 'Pfff!', 'Mööh?'],
     cat: ['Miau.', 'Prrr…', 'Miáú?!'],
     spider: ['Hat lábbal taposlak el!'],
-    spiderHurt: ['Az egyik lábam volt a legdrágább!'],
-    bolt: ['Ezt kérd az égtől!'],
+    spiderHurt: ['Ez a lábam volt a legdrágább!'],
+    bolt: ['Ezt kapod az égtől!'],
     bika: ['Megyek már!', 'Na, jöjjenek!', 'Utat a Bikának!'],
-    szikra: ['Szerelek és megyek!', 'Bzzt, vettem!'],
+    szikra: ['Megyek!', 'Bzzt, vettem!'],
     boss: ['Letolom az egészet!', 'Utat a Buldónak!'],
     vulture: ['Bombák le!', 'Innen fentről olyan kicsik vagytok!'],
     vultureHurt: ['Ez a gép még részletre van!'],
@@ -1977,8 +1977,8 @@
       ab: { k: 'snipe', name: 'Mesterlövés', cd: 20, d: 'Óriási sebzés a legerősebb ellenségnek, bárhol legyen.' },
       abd: ['+25% sebzés', '+50% sebzés', '+75% sebzés, két célpont'],
       story: [
-        'Sólyom és Vipera együtt végezték az akadémiát. Ő volt az első, Vipera a második, és ezt azóta sem heverte ki.',
-        'A narancs sálat a nagymamája kötötte. Golyó még sosem érte. Állítólag nem véletlenül.'
+        'Sólyom és Vipera együtt végezték az akadémiát. Sólyom lett az első, Vipera a második. Az őrnagy az ezüstérmét azóta is hordja, és azt mondja róla, hogy arany, csak rossz a fény.',
+        'A narancs sálat a nagymamája kötötte. Golyó még sosem érte.'
       ]
     },
     bika: {
@@ -2280,21 +2280,22 @@
     start: [
       ['cmdr', 'Százados! Buldó ezredes zsoldosai a hídfőnk felé tartanak. És megittam az utolsó jó kávét.'],
       ['hero', 'Akkor gyorsan végzünk, tábornok úr. Melyik úton jönnek?'],
-      ['cmdr', 'Mindkettőn. Ahogy szoktak.']
+      ['cmdr', 'Mindkettőn.']
     ],
     viper1: [
       ['viper', 'Sólyom! Még mindig azt a borzalmas narancs sálat hordod?'],
-      ['hero', 'Vipera. Még mindig a rossz oldalon állsz?'],
-      ['viper', 'Itt legalább fizetnek. Gyere, ha mersz!']
+      ['hero', 'Vipera. Múltkor nem a másik szemeden volt a kötés?'],
+      ['viper', 'Az NEM tartozik ide! Támadás!']
     ],
     flee: [
-      ['viper', 'Ez csak bemelegítés volt! Még találkozunk!'],
-      ['hero', 'Alig várom.']
+      ['viper', 'Ez nem menekülés! Ez taktikai hátraarc, futólépésben!'],
+      ['hero', 'Szép tempó, őrnagy.']
     ],
     viper2: [
       ['boss', 'Elég a játszadozásból! Letolom az egész völgyet!'],
-      ['viper', 'A százados az enyém. Tartozik nekem egy visszavágóval.'],
-      ['hero', 'Sorban álljatok, kérem.']
+      ['viper', 'A század az öné, ezredes, a százados az enyém! Az akadémián egyetlen ponttal vert meg.'],
+      ['hero', 'Kettővel.'],
+      ['viper', 'MÁSFÉLLEL! Támadás!']
     ],
     start2: [
       ['cmdr', 'Százados, a sivatagban negyven fok van. A kávém magától forr.'],
@@ -2302,13 +2303,14 @@
       ['cmdr', 'Vigyázzon az aknavetősökre és a helikopterekre! A katonák nem érik fel őket.']
     ],
     v2in: [
-      ['viper', 'Nahát, a sál sivatagi kiadásban is megvan.'],
-      ['hero', 'Homokvihar ellen kiváló. Neked is vehetnél egyet.'],
-      ['viper', 'Inkább elveszem a tiédet!']
+      ['viper', 'Negyven fok, teljes menetfelszerelés, és egy lépést sem lassítottam. Ez a fegyelem!'],
+      ['hero', 'Most öntöttél ki egy vödör homokot a csizmádból.'],
+      ['viper', 'Az TAKTIKAI homok volt!']
     ],
     v2boss: [
-      ['viper', 'Elég a gyaloglásból. Bemutatom a Dögkeselyűt!'],
+      ['viper', 'Elég a gyaloglásból! Bemutatom a Dögkeselyűt. Magam zsákmányoltam!'],
       ['cmdr', 'Az a gép drágább, mint az egész századunk!'],
+      ['viper', 'Ezért loptam el azt, és nem a századukat.'],
       ['hero', 'Akkor kár lesz érte.']
     ],
     start3: [
@@ -2317,9 +2319,9 @@
       ['cmdr', 'Az automatájuk még működik. Azt védjük meg mindenáron!']
     ],
     v3in: [
-      ['viper', 'Eltévedtél a romok közt, kis hős?'],
-      ['hero', 'Csak a szemetet jöttem kivinni.'],
-      ['viper', 'Ezt még visszaszívod!']
+      ['viper', 'Ez a város most az én akadálypályám, Sólyom. Itt nem előzöl meg!'],
+      ['hero', 'Az akadémián is ezt mondtad. Aztán beleestél az árokba.'],
+      ['viper', 'Az az árok NEM volt rajta a térképen!']
     ],
     v3boss: [
       ['boss', 'Hat láb, tizenkét motor, nulla kompromisszum. Bemutatom az Acélpókot!'],
@@ -2334,14 +2336,14 @@
       ['cmdr', 'Akkor nézzen fölfelé, százados.']
     ],
     v4in: [
-      ['viper', 'Elsőbbségi beszállás, Sólyom. Neked csak feladott poggyászként jutott hely.'],
-      ['hero', 'Remek, úgyis szeretem kidobálni a túlsúlyt.'],
-      ['viper', 'Nagyon vicces. Majd nevetek rajta a temetéseden!']
+      ['viper', 'Elsőbbségi beszállás, Sólyom! Végre egy sor, ahol én vagyok az első.'],
+      ['hero', 'És a kardot átengedték a kapunál?'],
+      ['viper', 'Azt mondtam nekik, hogy sétabot.']
     ],
     v4boss: [
       ['boss', 'Hölgyeim és uraim, a kapitány beszél! Bemutatom Kövér Bertát!'],
       ['cmdr', 'Ez a gép soha az életben nem fog felszállni.'],
-      ['boss', 'Nem is kell neki. GURUL!']
+      ['boss', 'Nem is kell neki. MÁR GURUL!']
     ],
     start5: [
       ['cmdr', 'Itt vagyunk, százados. Buldó erődje. Mínusz húsz fok, és a kávém megfagyott a bögrében.'],
@@ -2349,13 +2351,15 @@
       ['cmdr', 'Pontosan. Ott fent hópárkányok lógnak, és zsákmányoltunk egy ágyút is. Használja mindet!']
     ],
     v5in: [
-      ['viper', 'Idáig tényleg eljöttél? Ebben a sálban?'],
-      ['hero', 'Itt legalább végre van értelme.'],
-      ['viper', '…Ezt az egyet elismerem. Na gyere!']
+      ['viper', 'Mínusz húsz fok. Az igazi katona nem fázik, Sólyom!'],
+      ['hero', 'Kék a szád, őrnagy.'],
+      ['viper', 'Az ÁLCAFESTÉK! …Mondd csak, az a sál gyapjú?'],
+      ['hero', 'Nagymama kötötte.'],
+      ['viper', 'Persze hogy kötötte. Védd magad!']
     ],
     v5boss: [
       ['boss', 'Azt hittétek, az erődöm a hegyen marad? Tévedtetek! Lánctalpat szereltem rá!'],
-      ['cmdr', 'A vár elindult felénk. Ismétlem: a VÁR elindult felénk!'],
+      ['cmdr', 'Az erőd elindult felénk. Ismétlem: AZ ERŐD ELINDULT FELÉNK!'],
       ['hero', 'Tábornok úr, mindent láttam már. Vagyis eddig azt hittem.']
     ],
     v5boss2: [
@@ -2366,7 +2370,7 @@
     end5: [
       ['boss', 'Elég! Feladom! Hideg van, éhes vagyok, és soha senki nem kérdezte meg, hogy vagyok.'],
       ['cmdr', '…Hogy van, ezredes?'],
-      ['boss', 'Rosszul! Tíz éve nem ittam egy rendes kávét.'],
+      ['boss', 'Rosszul! Tíz éve nem ittam már egy rendes kávét.'],
       ['cmdr', 'Százados. Hozza a jó bögrét.'],
       ['kv', 'Hmm. Ez… ez tényleg jó. Ezért csináltuk az egészet?'],
       ['hero', 'Ezért, ezredes. Pontosan ezért.']
@@ -2376,44 +2380,92 @@
       ['hero', 'És mi a feladat?'],
       ['cmdr', 'Csináljon belőle bázist! Zsold és acél a csatákból jön. A kávéfőző helyét már kijelöltem.']
     ],
-    viperEnd: [['viper', 'Jól van, nyertél. De a sál akkor is borzalmas.']]
+    viperEnd: [
+      ['viper', 'Megint második… Jól van, nyertél. De a sál akkor is borzalmas.'],
+      ['hero', 'Nagymama neked is köt egyet, ha szépen kéred.'],
+      ['viper', '…Terepszínűben is van?']
+    ]
   };
-  // ---- IDŐJÁRÁS ---- range: tornyok hatótávja, spd: ellenségek sebessége
+  // ---- IDŐJÁRÁS ---- szorzók: range tornyok hatótávja, spd ellenségek sebessége (inf / air: külön a gyalogosoké, repülőké), fire tűz sebzése, cryo fagyágyú ereje
+  // chain: ennyivel több célpont a teslának; radar: a radar körül nincs hatótáv-csökkenés; miss: pontatlan rakéta, lassú drón; spread: a tűz átterjed
+  // clouds: koppintható viharfelhő, charge: ennyi mp-re tölti fel a közeli teslát; weeds: ördögszekér; ice: ennyi mp-ig fagy be egy torony; first: az első találat szorzója
   const WEATHER = {
     rain: {
       name: 'Eső',
-      d: 'Az ellenség 8%-kal lassabb, a tűz gyengébb, a tesla +1 ugrást kap.',
+      d: 'A gyalogosok beleragadnak a sárba. A tesla erősebb, a tűz gyengébb.',
       range: 1,
-      spd: 0.92,
+      spd: 1,
+      inf: 0.9,
       fire: 0.6,
       chain: 1
     },
     storm: {
       name: 'Zivatar',
-      d: 'Mint az eső, de koppints a viharfelhőre, és lecsap a villám!',
+      d: 'Koppints a viharfelhőre, és lecsap a villám! A tűz gyengébb.',
       range: 1,
-      spd: 0.92,
+      spd: 1,
+      inf: 0.9,
       fire: 0.6,
       chain: 1,
-      clouds: 1
+      clouds: 1,
+      charge: 8
     },
     wind: {
       name: 'Szélvihar',
-      d: 'A rakéták kicsit mellémennek, a drónok lassabbak, az ellenség 14%-kal lassabb.',
+      d: 'A tűz átterjed, de a rakéták mellémennek, és a repülők gyorsabbak.',
       range: 1,
-      spd: 0.86,
+      spd: 0.92,
+      air: 1.15,
       fire: 1.15,
+      spread: 1,
       miss: 1
     },
-    sand: { name: 'Homokvihar', d: 'A tornyok 14%-kal közelebb látnak, az ellenség 14%-kal lassabb.', range: 0.86, spd: 0.86, fire: 1 },
+    sand: {
+      name: 'Homokvihar',
+      d: 'A tornyok közelebb látnak, a radar segít. Koppints az ördögszekérre!',
+      range: 0.86,
+      spd: 1,
+      fire: 1,
+      radar: 1,
+      weeds: 1
+    },
     snow: {
       name: 'Hóvihar',
-      d: 'A tornyok 10%-kal közelebb látnak, az ellenség 14%-kal lassabb, a tűz gyengébb.',
+      d: 'A fagyágyú erősebb, de a tornyok befagyhatnak. Koppintásokkal kiolvadnak!',
       range: 0.9,
-      spd: 0.86,
-      fire: 0.75
+      spd: 0.9,
+      fire: 0.75,
+      cryo: 1.25,
+      ice: 12
     },
-    fog: { name: 'Köd', d: 'A tornyok 14%-kal közelebb látnak, kivéve a radar mellett.', range: 0.86, spd: 1, fire: 1, radar: 1 }
+    fog: {
+      name: 'Köd',
+      d: 'Az ellenség elbújik, de az első találat duplán sebez. A radar segít.',
+      range: 0.86,
+      spd: 1,
+      fire: 1,
+      radar: 1,
+      first: 2
+    }
+  };
+  // az időjárás-ablak sorai: [cím, magyarázat]; a {n} helyére a fenti számokból kerül az érték
+  const WXINFO = {
+    clouds: ['Villámfelhők', 'Koppints rájuk: a villám sebez és kábít, a közeli Tesla-tornyot pedig {n} mp-re feltölti, addig kétszer gyorsabb.'],
+    weeds: ['Ördögszekér', 'Néha átgurul a pályán. Koppints rá, zsákmány akadt bele!'],
+    first: ['Meglepetés', 'Minden ellenségen az első találat {n}× akkorát sebez, mert nem számítanak rá.'],
+    cryo: ['Erősebb fagyágyú: +{n}%', 'Többet sebez, és jobban lassít.'],
+    fireUp: ['Erősebb tűz: +{n}%', 'Minden tűz jobban sebez, és átterjed a szomszédos ellenségre.'],
+    inf: ['Sár: −{n}%', 'A gyalogosok lassabbak. A járműveket és a repülőket nem zavarja.'],
+    spd: ['Lassabb ellenség: −{n}%', 'Mindenki lassabban halad.'],
+    ground: ['Ellenszél: −{n}%', 'A gyalogosok és a járművek lassabbak.'],
+    chain: ['Erősebb Tesla-torony', 'A villáma eggyel több ellenségre ugrik át.'],
+    radar: ['A radar átlát rajta', 'A radarállomás és a hatókörében álló tornyok ugyanolyan messzire látnak, mint máskor.'],
+    range: ['Rövidebb hatótáv: −{n}%', 'Minden torony csak közelebbről veszi észre az ellenséget.'],
+    hide: ['Rejtőző ellenség', 'Távolról alig látszik, csak a tornyaid és az embereid közelében bukkan elő.'],
+    ice: ['Befagyó tornyok', 'Koppints a jégre 3–5-ször, és kiolvad. Magától {n} mp után enged ki.'],
+    fireDn: ['Gyengébb tűz: −{n}%', 'A lángszóró, az égő olaj és minden más tűz kevesebbet sebez.'],
+    air: ['Gyorsabb repülők: +{n}%', 'Hátszéllel jönnek.'],
+    miss: ['Rakéták és drónok', 'A rakéták kicsit mellémennek, a drónok lassabban érnek célba.']
   };
   // ---- NEHÉZSÉG ---- hp: ellenségek élete, loot: zsold és acél szorzója, n: kártyák száma, ch: a ritka (r), epikus (e), legendás (l) kártyák esélye, item: a felszerelések esélyének szorzója
   const MODES = {
@@ -2882,6 +2934,7 @@
     DUEL,
     DIALOG,
     WEATHER,
+    WXINFO,
     MODES,
     energyMin,
     energyMax,

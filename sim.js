@@ -77,6 +77,7 @@
       this.wx = null;
       this.wxT = 0;
       this.clouds = [];
+      this.weeds = [];
       this.gim = (level.gim || []).map(q => ({ ...q, cdT: 0, used: 0 }));
       this.oil = [];
       this.wave = 0;
@@ -212,6 +213,7 @@
     }
     setWeather(k, dur) {
       this.wx = k ? { k, W: D.WEATHER[k], t: dur || 26 + this.R() * 14, c: 4 } : null;
+      if (!k || k !== 'snow') for (const t of this.tw) if (t.ice > 0) this.melt(t);
       this.emit('weather', { w: k });
     }
     weather(dt) {
@@ -228,13 +230,64 @@
           const p = this.paths[Math.floor(this.R() * this.paths.length)],
             o = at(p, p.len * (0.2 + this.R() * 0.5), {});
           this.clouds.push({ id: this.id++, x: o.x - 2, z: o.z, t: 0 });
+        } else if (w.W.weeds && (w.c -= dt) <= 0) {
+          w.c = 8;
+          const p = this.paths[Math.floor(this.R() * this.paths.length)],
+            o = at(p, p.len * (0.3 + this.R() * 0.4), {});
+          this.weeds.push({ id: this.id++, x: o.x - 6, z: o.z, t: 0 });
+        } else if (w.W.ice && (w.c -= dt) <= 0) {
+          w.c = 8;
+          this.freeze(w.W.ice);
         }
       }
+      // régebbi, félbemaradt csatában még nincs ilyen lista
+      this.weeds = (this.weeds || []).filter(c => {
+        c.t += dt;
+        c.x += dt * 2.3;
+        return !c.got && c.t < 7;
+      });
       for (const c of this.clouds) {
         c.t += dt;
         c.x += dt * 0.45;
       }
       this.clouds = this.clouds.filter(c => !c.got && c.t < 9);
+    }
+    // hóvihar: egy torony befagy; koppintásokra (3–5) vagy magától kiolvad
+    freeze(sec) {
+      const l = this.tw.filter(t => !t.life && !D.TOWERS[t.k].rear && t.k !== 'tank' && !(t.off > 0) && !(t.warm > this.t)),
+        t = l[Math.floor(this.R() * l.length)];
+      if (!t) return;
+      t.off = sec;
+      t.ice = t.ice0 = 3 + Math.floor(this.R() * 3);
+      this.emit('iced', { t });
+    }
+    thaw(t) {
+      if (!(t.ice > 0)) return 0;
+      if (--t.ice > 0) this.emit('crack', { t });
+      else this.melt(t);
+      return 1;
+    }
+    melt(t) {
+      t.ice = 0;
+      t.off = 0;
+      t.warm = this.t + 14;
+      this.emit('thaw', { t });
+    }
+    // homokvihar: az ördögszekérbe akadt zsákmány
+    grab(c) {
+      if (c.got) return;
+      c.got = 1;
+      let t;
+      if (this.R() < 0.8) {
+        const n = 5 + this.wave;
+        this.cash += n;
+        t = '+' + n + ' pénz';
+      } else {
+        for (const k in this.cd) this.cd[k] *= 0.5;
+        this.hero.skill *= 0.5;
+        t = 'Gyorsabb képességek!';
+      }
+      this.emit('weed', { c, t });
     }
     bolt(c) {
       if (c.got) return;
@@ -256,6 +309,13 @@
           this.hurt(e, 130 * (1 + this.wave * 0.06), 0.6);
           e.stun = Math.max(e.stun, e.E.boss ? 0.4 : 1.2);
         }
+      const ch = this.wx && this.wx.W.charge;
+      if (ch)
+        for (const t of this.tw)
+          if (t.k === 'tesla' && dst(t.x, t.z, x, z) < 4.5) {
+            t.chg = ch;
+            this.emit('charge', { t, x, z });
+          }
     }
     // ---- a pályák különleges elemei ----
     gimmick(i) {
@@ -880,6 +940,13 @@
         d *= 2;
         this.emit('crit', { e });
       }
+      if (d > 2 && !e.amb) {
+        e.amb = 1; // köd: az első rendes találat meglepi
+        if (this.wx && this.wx.W.first) {
+          d *= this.wx.W.first;
+          this.emit('amb', { e });
+        }
+      }
       e.hp -= d;
       e.hit = 0;
       if (e.E.hero && !e.last && !e.E.boss && e.hp <= e.max * D.DUEL.flee) {
@@ -1017,6 +1084,10 @@
           if (e.E.kind !== 'air' && dst(e.x, e.z, f.x, f.z) < f.r) {
             this.hurt(e, f.d * dt * this.ff, 0.7);
             e.burn = 0.4;
+            if (this.wx && this.wx.W.spread) {
+              e.dot = Math.max(e.dot || 0, 0.8);
+              e.dotV = Math.max(e.dotV || 0, f.d * 0.4);
+            }
           }
         return f.l > 0;
       });
@@ -1351,6 +1422,17 @@
           e.dot -= dt;
           e.burn = 0.3;
           this.hurt(e, e.dotV * dt * this.ff, 0.8);
+          if (W && W.spread && !(e.spT > this.t)) {
+            // szélvihar: a láng átkap egy szomszédra; akit így ért el, azt 4 mp-ig nem gyújtja újra
+            const o = this.en.find(o => o !== e && o.hp > 0 && o.s > 1 && o.E.kind !== 'air' && !(o.dot > 0) && !(o.wsT > this.t) && dst(o.x, o.z, e.x, e.z) < 1.2);
+            e.spT = this.t + 0.6;
+            if (o) {
+              o.dot = 1.8;
+              o.dotV = Math.max(o.dotV || 0, e.dotV * 0.7);
+              o.wsT = this.t + 4;
+              this.emit('spread', { e, o });
+            }
+          }
         }
       }
       for (const e of this.en) {
@@ -1367,12 +1449,14 @@
       for (const t of this.tw) {
         if (t.off > 0) {
           t.off -= dt;
+          if (t.ice > 0 && t.off <= 0) this.melt(t);
           continue;
         }
         const S = t.S;
         t.cd -= dt;
         t.T -= dt;
         if (t.over > 0) t.over -= dt;
+        if (t.chg > 0) t.chg -= dt;
         if (t.k === 'rear') {
           if (t.cd <= 0) {
             const n = this.df.filter(d => d.t === t && !d.gone).length;
@@ -1521,7 +1605,7 @@
           const tg = this.pick(t.x, t.z, RG(t), t.pri === 1 ? e => e.hp : t.pri === 2 ? e => -e.hp : null);
           t.tg = tg;
           if (tg && t.cd <= 0) {
-            t.cd = S.rate;
+            t.cd = S.rate / (t.chg > 0 ? 2 : 1);
             this.hurt(tg, S.dmg, S.pierce);
             if (tg.E.kind === 'veh') tg.stun = Math.max(tg.stun, tg.E.boss ? 0.15 : 0.4);
             this.chain(t.x, t.z, tg, S.dmg, S.chain - 1 + ((W && W.chain) || 0), S.pierce, t.sk.keep ? 1 : 0.8, t);
@@ -1752,14 +1836,15 @@
         this.ignite(s.tx, s.tz, 0.6);
         const air = s.e.E.kind === 'air';
         if (s.ice) {
+          const cr = (W && W.cryo) || 1;
           for (const e of this.en)
             if (e.hp > 0 && dst(e.x, e.z, s.tx, s.tz) - e.r * 0.4 < s.S.splash) {
               e.shat = s.sk.shatter;
-              this.hurt(e, s.d, s.S.pierce);
+              this.hurt(e, s.d * cr, s.S.pierce);
               if (e.E.cold) continue;
               const T = D.TOWERS.cryo;
               e.chT = T.chill;
-              e.chV = s.S.slow * (e.E.boss ? 0.45 : 1);
+              e.chV = Math.min(0.75, s.S.slow * cr) * (e.E.boss ? 0.45 : 1);
               if (s.fz && !e.E.boss) {
                 e.frz = T.freeze * (s.sk.deep ? 2 : 1);
                 e.stun = Math.max(e.stun, e.frz);
@@ -1970,7 +2055,7 @@
         e.mv = 1;
         e.s +=
           E.spd *
-          (this.wx ? this.wx.W.spd : 1) *
+          (this.wx ? this.wx.W[E.kind] || this.wx.W.spd : 1) *
           (1 - e.slow) *
           (E.kind === 'inf' && !E.hero && V && dst(V.x, V.z, e.x, e.z) < 3.4 ? 1 + D.DUEL.aura : 1) *
           (E.rage && e.hp < e.max * 0.5 ? E.rage : 1) *
