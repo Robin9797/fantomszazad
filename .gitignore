@@ -1,0 +1,14 @@
+# rendszerfájlok
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# szerkesztők
+.vscode/
+.idea/
+*.swp
+
+# ideiglenes fájlok
+*.log
+*.tmp
+node_modules/

@@ -13,7 +13,7 @@ AI.load = () =>
       ok();
     };
     i.onerror = no;
-    i.src = 'ai1.webp';
+    i.src = 'kepek/ai1.webp';
   });
 // átfestés: olajzöld részek a toronyfestés színére, piros kendő más színre (darabonként egyszer számolja ki)
 const AIRC = new Map(),
